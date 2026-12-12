@@ -119,7 +119,7 @@ export function TripComposer({ ready = true, onEdit, loading, starter, placehold
         </button>
       )}
     </form>
-    <p className="planner-data-use" id="planner-data-use">APInex and its AI providers use recent messages from this chat to reply. Leave out personal details.</p>
+    <p className="planner-data-use" id="planner-data-use">Groq uses recent messages from this chat to reply. Leave out personal details.</p>
     {error && <p role="alert" id="planner-input-error">{error}</p>}
     {starter && (
       <div className="planner-chips planner-starters" role="group" aria-label="Choose a destination">
@@ -144,7 +144,7 @@ export function TripComposer({ ready = true, onEdit, loading, starter, placehold
             <X size={19} />
           </button>
         </div>
-        <p id="trip-ideas-data-use">Choosing an option sends it and recent messages from this chat to APInex and its AI providers.</p>
+        <p id="trip-ideas-data-use">Choosing an option sends it and recent messages from this chat to Groq.</p>
         <div className="planner-chips">
           {INTERVIEW_CHIPS.destination.map(place =>
             <button type="button" className="planner-chip" key={place} onClick={() => choose(place)}>{place}</button>

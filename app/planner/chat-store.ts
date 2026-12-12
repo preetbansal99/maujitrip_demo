@@ -11,12 +11,15 @@ type Stay = Pick<HotelItem, "id" | "name" | "city" | "stars" | "mealPlan" | "pri
 export type Offer = Pick<HolidayPackage, "id" | "title" | "destination" | "durationDays" | "durationNights" | "hotelIncluded" | "pricePerPerson">;
 type Budget = Pick<FeasibilityResult, "feasible" | "minRequiredInr" | "budgetInr" | "destination" | "days" | "pax" | "reason">;
 
+// Historical sources identify read-only turns. Only deliberately submitted
+// Groq messages and their completed replies may enter the current request.
+export const STUDIO_SOURCE = "studio-groq-v1";
+
 export interface ThreadMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  // Both halves of a successful Studio exchange, never a legacy tip or draft.
-  source?: "studio-live" | "studio-apinex-v1";
+  source?: "studio-live" | "studio-apinex-v1" | typeof STUDIO_SOURCE;
   before?: Context;
   flaky?: boolean;
   plan?: TripPlan;
@@ -164,7 +167,7 @@ function restoreMessage(m: ThreadMessage): ThreadMessage[] {
   if (sensitiveTripText(content)) return [];
   // Transcript provenance is for selecting recent context, not authorisation.
   // Don't reinstate cards, links or a separate legacy tip as model output.
-  if ((m.source === "studio-live" || m.source === "studio-apinex-v1") && id !== WELCOME && !m.flaky) {
+  if ((m.source === STUDIO_SOURCE || m.source === "studio-live" || m.source === "studio-apinex-v1") && id !== WELCOME && !m.flaky) {
     const turn: ThreadMessage = { id, role, content, source: m.source };
     if (role === "user" && m.before) turn.before = context(m.before);
     return [turn];
@@ -235,7 +238,8 @@ export function replyText(msg: ThreadMessage): string {
   return lines.join("\n");
 }
 
-type StudioLiveFailure = "not_configured" | "rate_limited" | "unavailable" | "invalid_request";
+export type StudioLiveFailure = "not_configured" | "rate_limited" | "unavailable" | "invalid_request"
+  | "studio_minute_limit" | "studio_daily_limit" | "free_model_unavailable";
 
 export class StudioLiveError extends Error {
   constructor(readonly code: StudioLiveFailure) {
@@ -253,14 +257,15 @@ function validLiveText(text: unknown, max: number): text is string {
 // or Retry. Never forward the welcome, an interrupted prompt, cards or notes.
 function studioRequestBody(history: ThreadMessage[]) {
   const current = history.at(-1);
-  if (current?.role !== "user" || !validLiveText(current.content, 4000))
+  if (current?.role !== "user" || current.source !== STUDIO_SOURCE || current.flaky || current.id === WELCOME ||
+      !validLiveText(current.content, 4000))
     throw new StudioLiveError("invalid_request");
   const messages = [{ role: current.role, content: current.content.trim() }] as Pick<ThreadMessage, "role" | "content">[];
   let remaining = 12_000 - messages[0].content.length;
   for (let i = history.length - 2; i >= 1 && messages.length < 11; i--) {
     const reply = history[i], prompt = history[i - 1];
     if (reply.role !== "assistant" || prompt.role !== "user" || reply.id === WELCOME ||
-        reply.source !== "studio-apinex-v1" || prompt.source !== "studio-apinex-v1" || reply.flaky || prompt.flaky ||
+        reply.source !== STUDIO_SOURCE || prompt.source !== STUDIO_SOURCE || reply.flaky || prompt.flaky ||
         !validLiveText(prompt.content, 4000) || !validLiveText(reply.content, 8000)) continue;
     remaining -= prompt.content.length + reply.content.length;
     if (remaining < 0) break;
@@ -284,7 +289,7 @@ export async function requestStudioLiveReply(chat: ChatSession, signal: AbortSig
     signal.throwIfAborted();
     const response = await fetch("/api/ai/planner-live", {
       method: "POST", signal, redirect: "error", cache: "no-store",
-      headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID(), "X-Planner-Contract": "apinex-v1" },
+      headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID(), "X-Planner-Contract": "groq-v1" },
       body: studioRequestBody(chat.messages),
     });
     if (!response.headers.get("content-type")?.includes("application/json")) throw new StudioLiveError("unavailable");
@@ -292,15 +297,16 @@ export async function requestStudioLiveReply(chat: ChatSession, signal: AbortSig
     signal.throwIfAborted();
     if (response.status !== 200 || data?.error !== undefined) {
       const code = data?.error;
-      throw new StudioLiveError(code === "not_configured" || code === "rate_limited" || code === "invalid_request"
+      throw new StudioLiveError(code === "not_configured" || code === "rate_limited" || code === "invalid_request" ||
+        code === "studio_minute_limit" || code === "studio_daily_limit" || code === "free_model_unavailable"
         ? code : "unavailable");
     }
     if (!validLiveText(data?.reply, 8000)) throw new StudioLiveError("unavailable");
     const user = chat.messages[chat.messages.length - 1];
     return {
       ...chat, chips: [],
-      messages: [...chat.messages.slice(0, -1), { ...user, source: "studio-apinex-v1" },
-        { id: "msg-reply-" + crypto.randomUUID(), role: "assistant", content: data.reply.trim(), source: "studio-apinex-v1" }],
+      messages: [...chat.messages.slice(0, -1), { ...user, source: STUDIO_SOURCE },
+        { id: "msg-reply-" + crypto.randomUUID(), role: "assistant", content: data.reply.trim(), source: STUDIO_SOURCE }],
     };
   } catch (error) {
     signal.throwIfAborted();

@@ -9,9 +9,9 @@ import Link from "@/components/PageLink";
 import { useHydrated } from "@/lib/browser-defaults";
 import { sensitiveTripText } from "@/lib/ai/chat-privacy";
 import {
-  catalogueDraft, chatStorageKeys, EMPTY_NOTEBOOK, HISTORY_LIMIT, PRIVACY_MESSAGE, WELCOME,
+  catalogueDraft, chatStorageKeys, EMPTY_NOTEBOOK, HISTORY_LIMIT, PRIVACY_MESSAGE, STUDIO_SOURCE, WELCOME,
   freshSession, readNotebook, replyText, requestStudioLiveReply, StudioLiveError,
-  type ChatSession, type Offer, type ThreadMessage,
+  type ChatSession, type Offer, type StudioLiveFailure, type ThreadMessage,
 } from "./chat-store";
 import { TravellerMemory } from "./TravellerMemory";
 import { TripComposer } from "./TripComposer";
@@ -20,9 +20,13 @@ import { TripSidebar } from "./TripSidebar";
 
 const scrollBehavior = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
 
-const requestErrors = {
+const requestErrors: Record<StudioLiveFailure | "timeout", string> = {
   not_configured: "AI replies aren’t set up yet.",
-  rate_limited: "The planner has reached a request limit. Please try again later.",
+  rate_limited: "The AI service is busy. Wait a moment before retrying.",
+  studio_minute_limit: "The planner is busy. Wait about a minute before retrying.",
+  studio_daily_limit: "The demo’s daily AI limit has been reached. It resets at midnight UTC (5:30 a.m. IST).",
+  free_model_unavailable: "The AI provider isn’t accepting free requests for this demo right now.",
+  timeout: "The reply took too long. Please try again.",
   invalid_request: "Check your message for personal details or try a shorter question.",
   unavailable: "The planner couldn’t reply. Please try again in a moment.",
 };
@@ -86,7 +90,7 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState("");
-  const [requestError, setRequestError] = useState("");
+  const [requestError, setRequestError] = useState<StudioLiveFailure | "timeout" | "">("");
   const abortRef = useRef<AbortController | null>(null);
   const speechRef = useRef<AbortController | null>(null);
   const drawer = useRef<HTMLDialogElement>(null);
@@ -105,7 +109,7 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
     window.history.replaceState(window.history.state, "", url);
   }, [draft, restored, starterDraft]);
   const lastUser = messages.findLastIndex(m => m.role === "user");
-  const canRetry = messages[lastUser]?.source === "studio-apinex-v1";
+  const canRetry = messages[lastUser]?.source === STUDIO_SOURCE && last?.source === STUDIO_SOURCE;
   const interrupted = !loading && canRetry && (last?.role === "user" || last?.flaky);
 
   useEffect(() => () => {
@@ -250,8 +254,8 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
       // Explicit Stop, switching and deleting a chat invalidate ownership of this request.
       if (abortRef.current !== controller) return;
       // Transport status belongs to the controls, never the saved conversation.
-      setRequestError(controller.signal.aborted ? "The reply took too long. Please try again." :
-        requestErrors[error instanceof StudioLiveError ? error.code : "unavailable"]);
+      setRequestError(controller.signal.aborted ? "timeout" :
+        error instanceof StudioLiveError ? error.code : "unavailable");
     } finally {
       window.clearTimeout(timer);
       if (abortRef.current === controller) {
@@ -266,7 +270,7 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
     if (!clean || !restored || loading) return;
     if (sensitiveTripText(clean)) { setFeedback(PRIVACY_MESSAGE); return; }
     const user: ThreadMessage = {
-      id: "msg-user-" + crypto.randomUUID(), role: "user", content: clean, before: plannerState, source: "studio-apinex-v1",
+      id: "msg-user-" + crypto.randomUUID(), role: "user", content: clean, before: plannerState, source: STUDIO_SOURCE,
     };
     const title = lastUser < 0 || /^(?:hey|hello|hi|namaste)[!. ]*$/i.test(current.title)
       ? clean.replace(/\s+/g, " ").slice(0, 72) : current.title;
@@ -274,9 +278,8 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
   }
 
   function retry() {
-    if (loading || lastUser < 0) return;
+    if (loading || lastUser < 0 || !canRetry) return;
     const user = messages[lastUser];
-    if (user.source !== "studio-apinex-v1") return;
     // Restore the pre-turn context. Retrying appends neither a duplicate question
     // nor the failed answer. Old notebooks predate checkpoints.
     void ask({
@@ -331,7 +334,7 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
 
   // The old interview state is a snapshot, not a description of subsequent
   // live messages. Do not apply a previous destination, budget or group size.
-  const liveThread = messages.some(message => message.source === "studio-live" || message.source === "studio-apinex-v1");
+  const liveThread = messages.some(message => message.source !== undefined);
   const planToPrompt = (pkg: Offer) => `Plan ${pkg.durationDays} days in ${pkg.destination}`;
   const place = liveThread ? null :
     plannerState.pendingPlace || plannerState.ideaDestination || plannerState.outlineDestination || plannerState.destination;
@@ -447,10 +450,11 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
             <LoaderCircle size={17} className="motion-safe:animate-spin" aria-hidden="true" /> Planning your trip…
           </p>}
           {!loading && (requestError || interrupted) && <div className="planner-status">
-            <span role="status">{requestError || "Reply interrupted."}</span>
-            <button type="button" className="planner-chip" onClick={retry} aria-describedby="planner-data-use">
-              <RefreshCw size={15} aria-hidden="true" /> Retry message
-            </button>
+            <span role="status">{requestError ? requestErrors[requestError] : "Reply interrupted."}</span>
+            {requestError !== "studio_daily_limit" && requestError !== "free_model_unavailable" &&
+              <button type="button" className="planner-chip" onClick={retry} aria-describedby="planner-data-use">
+                <RefreshCw size={15} aria-hidden="true" /> Retry message
+              </button>}
           </div>}
           <TripComposer key={composerRevision} ready={restored} loading={loading} starter={openScreen}
             onEdit={scope === null && !earlyDraft ? () => setEarlyDraft(true) : undefined}

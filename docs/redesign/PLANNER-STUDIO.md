@@ -1,6 +1,6 @@
 # Trip planner · Studio handoff
 
-**Local preview on `prod3`, not a release.** Open `/planner` from **Plan my trip**
+**Groq migration candidate for `prod3`, not a release.** Open `/planner` from **Plan my trip**
 in the menu or **Trip planner** in the footer. This is a MaujiTrip tool, not
 a page in the reference recording. Match the [Studio brand](../../project_design_brain.md)
 without adopting the editorial homepage's loading sequence for a working form.
@@ -11,7 +11,7 @@ without adopting the editorial homepage's loading sequence for a working form.
 | --- | --- |
 | Start | `app/planner/PlannerConversation.tsx`, `TripComposer.tsx`, `planner-studio-layout.css`: one heading, an immediately usable composer and local landscape fading into warm paper. Reuse the Studio display and body faces. Don't put a second global header over the workspace or make someone choose a model. |
 | Conversation | Drop the welcome scene on the first turn. Keep the destination, known days, party and budget in context. Keep Send/Stop reachable and the transcript scrollable with the keyboard open. A late reply must not replace a newer thread. |
-| Reply | `TripReply.tsx` and `trip-reply.css`, imported by `page.tsx`: separate itinerary, estimate, relevant source links and plain-text advice. A sample total is not a live price. A contact link is a draft, not a submitted enquiry. Keep copy, read aloud and manual retry usable. |
+| Reply | `TripReply.tsx` and `trip-reply.css`, imported by `page.tsx`: separate itinerary, estimate, relevant source links and plain-text advice. A sample total is not a live price. A contact link is a draft, not a submitted enquiry. Keep copy and read aloud usable. Offer retry only for a recoverable failure. |
 | History | `TripSidebar.tsx`, `TravellerMemory.tsx` and `planner-studio-access.css`: searchable browser chats are not account-saved trips. Show a shared-browser warning or a storage failure, confirm deletion, and return focus after dismissing a dialog. Preference notes require an explicit save. Guests can still plan. |
 | Arrival from a service | Flight, hotel, bus and activity links can supply one recognized `?destination=` as an **editable draft**. Never auto-send on load. The catalogue draft list is not the set of places with a quote or AI advice. |
 
@@ -24,12 +24,9 @@ with reduced motion and make room for the on-screen keyboard before artwork.
 
 **Service handoff:** `lib/ai/service-outline.ts` recognizes reviewed places
 such as Hyderabad and preserves the exact city in a service draft. Don't
-turn Abu Dhabi into Dubai or Mumbai into a statewide package. The separate
-`outlineDestination` in `lib/ai/idea-destination.ts` is checked in the
-browser notebook and the turn handler. `lib/planner/open-itinerary.ts`
-supplies a general, unpriced schedule after days and party size. It is not
-local inventory, a saved quote or a new model destination. Keep this
-distinct from a traveller explicitly choosing “No budget cap”.
+turn Abu Dhabi into Dubai or Mumbai into a statewide package. The old
+local outline, sample estimator and price cards belong to the legacy demo.
+They must not replace a missing model answer in Studio.
 
 ## Kit and contract
 
@@ -38,54 +35,74 @@ The refreshed `preetbansal99/my-workflow` revision `3653fb5e` has the same
 core loop, minimal-change and safety rules plus the TypeScript and evaluation
 overlays alongside [the approved decisions](../specs/DECISIONS.md). Those
 decisions supersede the sign-in and model-selection interstitials in earlier
-review drafts. This slice extends that approved preview, not its provider
-scope or enterprise architecture. The [older QA report](PLANNER-QA.md)
-is historical evidence, not a pass for this revision.
+review drafts. The [older QA report](PLANNER-QA.md) describes an earlier
+preview, not proof of a Groq reply. The separate `/api/ai/chat` route,
+`chat-gateway.ts`, signed-in tips and OpenRouter adapter belong to the
+legacy demo and its regression tests. They are not Studio fallbacks.
 
-- `chat-store.ts` → `POST /api/ai/chat` → `chat-turn.ts` and `chat-evidence.ts`.
-  The app resolves catalogue evidence, prices and eligibility. Restored browser
-  data is untrusted. An editable draft, signing in or reopening history must
-  never start an upstream request.
-- The notice by Send describes the **only** travel data allowed to the provider:
-  canonical place and fixed topic, not the message, history, budget or profile.
-  Only a deliberate eligible turn with exact origin and a verified demo
-  session may call `chat-gateway.ts`. A host identity alone is insufficient.
-- Keep the server-only `openrouter/free` adapter, zero price ceilings, no
-  redirects, paid fallback or automatic retries. D1 reserves a request once
-  (5 attempts per account, 40 per site per UTC day). Guest, missing key,
-  limit, timeout and rejected output must preserve useful local guidance.
-  Never label a local answer as live AI.
+## Studio provider contract · Groq candidate
 
-## Live-only rebuild (candidate)
+1. **Configuration.** Set the production Sites binding named exactly
+   `groq-apikey` to **Secret**. The Worker reads `env["groq-apikey"]`, never
+   a public client variable. Do not put a key in chat, Git, screenshots,
+   logs or build arguments. Groq's SDK examples use `GROQ_API_KEY`; that
+   is not this project's binding name.
+2. **Cost boundary.** Confirm the organization owning the key is on
+   **Free** before enabling the endpoint or sending a test. Keep it there.
+   The [model ID](https://console.groq.com/docs/model/openai/gpt-oss-120b)
+   does not lock the key to the Free plan. An [upgrade to Developer](https://console.groq.com/docs/billing-faqs)
+   makes usage billable without any code change. The app cannot establish
+   the billing plan from the secret name. No paid fallback, automatic
+   model switch, alternate provider, upgrade or top-up.
+3. **Send.** The visible notice names Groq. On deliberate Send, Retry or
+   Regenerate, `chat-store.ts` sends one POST to `/api/ai/planner-live` with
+   `X-Planner-Contract: groq-v1`. Reject stale clients before using quota.
+   Page load, service drafts, signing in and opening history never send a
+   prompt. Only the new message and bounded, complete `studio-groq-v1`
+   exchanges from this chat are eligible. Old APInex, OpenRouter and
+   scripted messages remain local. Never forward or retry them.
+4. **Data flow.** Screen common secrets and contact details; this is not
+   comprehensive PII detection. Do not attach account data, saved notes or
+   preferences. Bounded public catalogue hints are reference data, not live
+   offers. [Groq's data policy](https://console.groq.com/docs/your-data)
+   distinguishes usage metadata from inference content. Standard inference
+   content is not retained by default, but exceptions include troubleshooting
+   and suspected abuse. Do not promise zero retention.
+5. **Generation.** The server uses the [OpenAI-compatible Groq endpoint](https://console.groq.com/docs/openai)
+   `POST https://api.groq.com/openai/v1/chat/completions`, Bearer auth and
+   `openai/gpt-oss-120b` only. A standalone first greeting can use a smaller
+   prompt; follow-ups and place names keep the planning instructions. No
+   redirects, tools or automatic retries. Display only validated final text.
+   Do not treat errors, model reasoning or sample prices as answers. Generated
+   text cannot authorize a quote, booking, account change or payment.
 
-The redesigned Studio composer uses `/api/ai/planner-live` for every new
-reply, including Regenerate. It does not call the old scripted interview or
-turn errors into bot messages. The legacy API remains for the old demo and
-its regression coverage, not as a fallback for Studio.
+### Distinguishing a local block from a provider rejection
 
-- The browser shows the data-use notice before Send. The transient request
-  contains the current travel message and bounded recent APINex exchanges,
-  not replies saved under OpenRouter, scripted exchanges, account details or
-  saved preferences. Cached clients without the current provider contract are
-  rejected before charging quota or forwarding data. No
-  model call on page load or history restore. Common contact and secret
-  patterns are screened; this is not comprehensive PII detection.
-- The server reads only the Sites secret `apinex` for Studio and calls only
-  [`free/deepseek-v4.1-flash`](https://apinex.bond/models/free-deepseek-v4-1-flash)
-  at APINex’s pinned chat endpoint. Do not add any paid fallback or top-up.
-  The free service has capacity limits; an unavailable response is an app
-  status with explicit retry, never a paid model or scripted assistant reply.
-- A first-turn greeting uses a small prompt and a 64-token output cap to
-  reduce the requested allowance. It still uses the same live model. Place
-  names, itinerary questions and follow-ups keep the full planner budget.
-- Public catalogue examples are reference context only. Generated text
-  cannot attach offers, authorize prices, write to accounts, contact a
-  supplier or make a booking. Links in model output do not become actions.
-- Confirm `apinex` is marked Secret in Sites before publication. Local preview
-  and intercepted provider tests do not verify the deployed key or live reply.
-  Before release, review the new provider data flow and the privacy disclosure.
-  After approval, verify a real response to a synthetic test prompt from the
-  existing Studio planner, with the existing Site audience unchanged.
+- **Studio** reserves a D1 slot before calling the provider. Check
+  `lib/server/live-ideas-quota.ts` for the active limits. The original
+  Studio policy counts attempts, including failures: 12 per account or guest
+  bucket and 40 across the demo per UTC day (reset 05:30 IST). A new key
+  does not reset those counters. Duplicate request IDs cannot cause a
+  second dispatch. Do not clear production counters to run a smoke test.
+- **Studio's Groq minute guard** reserves at most 24 requests and 7,000
+  estimated tokens across all Studio users in a rolling 65-second window.
+  Input uses a conservative UTF-8/framing estimate capped at 2,200;
+  clip only whole older message pairs and never silently truncate the
+  latest prompt. Output (including reasoning) is limited to 192 tokens
+  for a first greeting and 768 for planning. The minute gate and the daily
+  reservation are atomic; a local minute rejection doesn't consume a daily
+  slot. Apply migration 0005 before serving the new route.
+- **Groq** applies [organization-wide limits](https://console.groq.com/docs/rate-limits).
+  For GPT-OSS 120B its summary lists 30 requests/minute, 1,000 requests/day,
+  8,000 tokens/minute and 200,000 tokens/day. These are not a guarantee:
+  check the organization's Limits page. Any one limit can stop a request.
+  Studio cannot count other apps' usage of that organization; a dedicated
+  Free organization is best for isolating the demo.
+  A provider 429 is not proof Studio's daily allowance ran out.
+- **Diagnostics:** correlate the app response with the matching server
+  event. A missing or rejected credential, provider limit, timeout and
+  invalid output are not successful assistant messages. Never log headers,
+  user text, raw upstream bodies or keys. Do not auto-replay a failed turn.
 
 ## Verification and release gate
 
@@ -95,7 +112,7 @@ From the checkout with installed dependencies, Node 24 and Bash:
 node --import tsx --test scripts/qa/{account-session,chat-contract,chat-evidence,main-chat,planner-chat,planner-optional-budget,planner-deep-link,planner-studio-flow,studio-planner,studio-live-llm,openrouter-free,live-ideas,live-ideas-quota}.mjs
 ```
 
-**Observed during integration, 12 December 2026:**
+**Historical results from the earlier preview, 12 December 2026 (not Groq validation):**
 
 - 93/93 offline checks passed with the command above. The tests exercise
   server rendering and the real chat handler with in-memory SQLite and an
@@ -117,7 +134,8 @@ node --import tsx --test scripts/qa/{account-session,chat-contract,chat-evidence
   124px on phone. After the containment fix, Home → Jump to latest scrolled
   the transcript without moving the outer frame at all three widths.
 
-Before accepting a change, exercise these paths in the actual UI:
+Exercise these scenarios offline first. Live prompts require approval; use
+only the agreed synthetic message(s), not a real traveller’s history:
 
 1. `/planner?destination=Bali` stays editable and unsent. Send “i wanna to
    bali buddy” → “can we do 15 days” → “3 Adults (Friends)” → “no limit”.
@@ -131,15 +149,13 @@ Before accepting a change, exercise these paths in the actual UI:
    reduced motion at phone, tablet and desktop widths. Check actual keyboard
    reach on a device separately from desktop emulation.
 
-**Verification limit:** The original preview had no secret binding. The
-Studio deployment now lists the named secret, but no key was copied or
-changed in this checkout and no real provider reply has been tested.
-Neither streaming latency nor physical-device or production readiness is
-certified. A configuration flag is not a signed-in reply; see
-[the separate smoke test](../openrouter-operations.md). A visual refresh
-doesn't introduce private ingestion, multi-tenant Postgres/RLS, a widget,
-voice service or external tool writes. The kit's enterprise evaluation,
-telemetry and infrastructure gates are not claimed. Before Git staging,
+**Release gate.** Offline tests and a successful build do not verify the
+deployed key, billing tier or model. Review the new provider disclosure and
+test blocked stale clients, prior history, rate limits and credential failures
+offline. For an approved live check, use a fresh Studio chat and confirm both
+a visible reply and a matching validated-reply server event. A greeting alone
+does not verify a full itinerary. Do not claim streaming, physical-device
+testing or production readiness from that result. Before Git staging,
 commit, push or deployment, present the diff and verification results and
 obtain explicit approval. Keep the existing Site audience, credentials and
 database unchanged.

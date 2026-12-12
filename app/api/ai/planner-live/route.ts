@@ -1,8 +1,8 @@
 import { env } from "cloudflare:workers";
 import { randomUUID } from "node:crypto";
 import { sensitiveTripText } from "@/lib/ai/chat-privacy";
-import { prepareLiveChatRequest } from "@/lib/ai/live-chat-context";
-import { liveChatConfigured, requestLiveChat } from "@/lib/ai/apinex-transport";
+import { groqInputReservation, GROQ_INPUT_BUDGET, LiveChatInputTooLarge, prepareLiveChatRequest } from "@/lib/ai/live-chat-context";
+import { GROQ_MAX_COMPLETION_TOKENS, liveChatConfigured, requestLiveChat } from "@/lib/ai/groq-transport";
 import { digest } from "@/lib/server/demo-auth";
 import { json } from "@/lib/server/http";
 import { liveChatOwner } from "@/lib/server/live-chat-owner";
@@ -83,7 +83,7 @@ export async function POST(req: Request) {
   if (req.method !== "POST" || req.headers.get("origin") !== new URL(req.url).origin)
     return invalid(403);
   // Cached clients disclosed a different provider. Do not forward their history.
-  if (req.headers.get("x-planner-contract") !== "apinex-v1")
+  if (req.headers.get("x-planner-contract") !== "groq-v1")
     return json({ error: "client_outdated" }, 409);
   if (req.signal.aborted) return unavailable(499);
   const requestId = req.headers.get("idempotency-key") ?? randomUUID();
@@ -96,13 +96,32 @@ export async function POST(req: Request) {
     if (messages.some(m => m.role !== "system" && sensitiveTripText(m.content))) return invalid();
     const owner = await liveChatOwner(req) ?? guestBucket(req);
     if (req.signal.aborted) return unavailable(499);
-    const quota = await reserveLiveIdeas(env.DB, owner, requestId, "conversation");
-    if (quota === "duplicate" || quota === "limited") return limited();
+    const input = groqInputReservation(messages);
+    if (input > GROQ_INPUT_BUDGET) return invalid(413);
+    const at = Date.now();
+    const quota = await reserveLiveIdeas(env.DB, owner, requestId, "conversation",
+      { at, tokens: input + GROQ_MAX_COMPLETION_TOKENS[profile] });
+    if (quota === "duplicate") {
+      console.info("planner-live: duplicate request suppressed");
+      return limited();
+    }
+    if (quota === "limited") {
+      console.info("planner-live: Studio daily quota reached");
+      return json({ error: "studio_daily_limit" }, 429);
+    }
+    if (quota === "minute") {
+      console.info("planner-live: Studio rolling budget reached");
+      const response = json({ error: "studio_minute_limit" }, 429);
+      response.headers.set("Retry-After", "65");
+      return response;
+    }
     if (quota !== "allowed") {
       console.warn("planner-live: quota store unavailable");
       return unavailable();
     }
     if (req.signal.aborted) return unavailable(499);
+
+    if (Date.now() - at >= 5_000 || Date.now() < at) return unavailable();
 
     // One attempt. Error states are machine-readable UI failures, never
     // assistant messages; even partial or unavailable responses have no reply.
@@ -110,6 +129,8 @@ export async function POST(req: Request) {
     if (req.signal.aborted) return unavailable(499);
     if ("error" in result) {
       if (result.error === "rate_limited") return limited();
+      if (result.error === "free_quota_exhausted")
+        return json({ error: "free_model_unavailable" }, 503);
       if (result.error === "not_configured") return json({ error: "not_configured" }, 503);
       return unavailable();
     }
@@ -117,7 +138,8 @@ export async function POST(req: Request) {
     // Static trace only: a 200 from the upstream alone is not a valid answer.
     console.info("planner-live: validated reply");
     return json({ reply: result.text });
-  } catch {
+  } catch (error) {
+    if (error instanceof LiveChatInputTooLarge) return invalid(413);
     // Do not serialize or log provider, credential, session or D1 exceptions.
     if (!req.signal.aborted) console.warn("planner-live: request processing failed");
     return unavailable(req.signal.aborted ? 499 : 503);

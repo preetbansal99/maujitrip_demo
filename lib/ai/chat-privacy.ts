@@ -5,7 +5,7 @@ const privateDetails = [
   /\bupi(?:\s+id)?\s*(?:is\s*|[:=]\s*)?[\w.+-]+@[\w.-]+/i,
   /\b(?:otp|cvv|cvc|(?:upi|atm|card)\s*pin|aadha{1,2}r|pan|passport|card)(?:\s+(?:number|no\.?|id|code))?\s*(?:is\s*|[:=#-]\s*)?[a-z]{0,5}\d{3,}/i,
   /\b(?:password|passcode)\s*(?:(?:is\b|[:=#-])\s*\S+|(?=\S*\d)\S+)/i,
-  /\b(?:sk-or-v1-|sk-apx-?|sk-(?:proj-|svcacct-)?|gh[pousr]_|github_pat_|xox[baprs]-)[A-Za-z0-9_-]{16,}\b/i,
+  /\b(?:gsk_|sk-or-v1-|sk-apx-?|sk-(?:proj-|svcacct-)?|gh[pousr]_|github_pat_|xox[baprs]-)[A-Za-z0-9_-]{16,}\b/i,
   /\b(?:api[ -]?key|access[ -]?token|client[ -]?secret|authorization)\s*(?:is\b|[:=])\s*(?:bearer\s+)?["']?[a-z0-9_./+=-]{12,}/i,
   /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/,
   /\b(?:save|store|remember)\s+my\s+(?:password|card\s+number|aadhaar|otp|cvv)\b/i,

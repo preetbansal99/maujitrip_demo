@@ -37,8 +37,8 @@ export default async function CatalogPolicy({section}:{section:keyof typeof page
             <p className="mt-read-deck">{page.note}</p>
             {section === "privacy" && <article id="studio-planner-privacy">
               <h2>Studio trip planner</h2>
-              <p className="mt-read-body">When you send a message or choose a suggestion, APInex and its AI providers process your request and recent messages from this chat to generate a reply. Retry and Regenerate send your question again.</p>
-              <p className="mt-read-body">The planner doesn’t automatically include messages from before the switch to APInex, saved trips or account preferences. Don’t enter passwords, contact details, payment information or identity documents.</p>
+              <p className="mt-read-body">When you send a message or choose a suggestion, Groq processes your request and recent messages from this chat to generate a reply. Retry and Regenerate send your question again.</p>
+              <p className="mt-read-body">The planner doesn’t automatically include messages from before the switch to Groq, saved trips or account preferences. Don’t enter passwords, contact details, payment information or identity documents.</p>
             </article>}
             {rows.length ? rows.map(row => <article key={row.slug} id={row.slug} tabIndex={-1}>
               <h2>{row.heading}</h2>

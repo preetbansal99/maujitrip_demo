@@ -36,6 +36,13 @@
       "when": 1797052555361,
       "tag": "0004_live_turn_idempotency",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797111406431,
+      "tag": "0005_groq_minute_budget",
+      "breakpoints": true
     }
   ]
 }

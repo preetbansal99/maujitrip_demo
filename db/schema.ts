@@ -167,8 +167,17 @@ export const liveIdeasQuota = sqliteTable("live_ideas_quota", {
   ownerHash: text("owner_hash").notNull(),
   // Existing slots are intentionally NULL until reused on a later UTC day.
   requestHash: text("request_hash"),
+  groqAt: integer("groq_at"),
+  groqTokens: integer("groq_tokens"),
 }, (q) => [
   check("live_ideas_slot", sql`${q.slot} BETWEEN 1 AND 40`),
   check("live_ideas_owner", sql`length(${q.ownerHash}) = 64`),
   uniqueIndex("unique_live_turn").on(q.day, q.requestHash),
 ]);
+
+// Rolling Groq allocation shared by all Studio users; no prompts or identities.
+export const groqMinuteUsage = sqliteTable("groq_minute_usage", {
+  id: integer("id").primaryKey(),
+  reservedAt: integer("reserved_at").notNull(),
+  tokenBudget: integer("token_budget").notNull(),
+});

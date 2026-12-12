@@ -198,7 +198,7 @@ await test("follow-ups keep the route and do not duplicate a quote, claim a book
   assert.equal(session.plannerState.budgetInr, 45000);
 });
 
-await test("legacy interruption: no APInex retry, direct legacy replay preserves one user turn", async () => {
+await test("legacy interruption: no Groq retry, direct legacy replay preserves one user turn", async () => {
   const session = thread("chat-retry", "Goa");
   offline = true;
   try { await assert.rejects(send(session, prompt)); }

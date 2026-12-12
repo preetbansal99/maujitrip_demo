@@ -196,7 +196,7 @@ function BudgetCheck({ budget, content }: {
 }
 
 export function TripReply({ msg, onSend, loading, planToPrompt }: ReplyProps) {
-  if (msg.source === "studio-live" || msg.source === "studio-apinex-v1") return (
+  if (msg.source === "studio-live" || msg.source === "studio-apinex-v1" || msg.source === "studio-groq-v1") return (
     <div className="trip-reply">
       <div className="planner-response">{renderFormattedText(msg.content, false)}</div>
       <small className="planner-local-note">AI-generated trip advice · Verify before booking.</small>

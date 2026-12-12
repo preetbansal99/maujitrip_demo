@@ -57,7 +57,7 @@ test("burst of identical retries charges once, no raw turn or owner, same UUID i
   assert.equal(await reserveLiveIdeas(db, owner(1), turn), "allowed");
   const records = rows(sql);
   assert.equal(records.length, 2);
-  assert.deepEqual(Object.keys(records[0]), ["slot", "day", "owner_hash", "request_hash"]);
+  assert.deepEqual(Object.keys(records[0]), ["slot", "day", "owner_hash", "request_hash", "groq_at", "groq_tokens"]);
   for (const [i, r] of records.entries()) {
     assert.match(r.owner_hash, /^[a-f0-9]{64}$/);
     assert.match(r.request_hash, /^[a-f0-9]{64}$/);
@@ -124,4 +124,32 @@ test("missing schema, absent database, malformed writes, or failed diagnostics f
     const fake = { prepare: () => ({ bind: () => ({ run: async () => result }) }) };
     assert.equal(await reserveLiveIdeas(fake, owner(1), turn), "unavailable");
   }
+});
+
+test("shared Groq rolling token gate is atomic, preserves quota and spans UTC rollover", async t => {
+  const { db, sql } = fixture(t);
+  const now = Date.now();
+  const outcomes = await Promise.all(Array.from({length: 40}, (_, i) =>
+    reserveLiveIdeas(db, owner(i), randomUUID(), "conversation", { at: now, tokens: 2300 })));
+  assert.equal(outcomes.filter(x => x === "allowed").length, 3);
+  assert.equal(outcomes.filter(x => x === "minute").length, 37);
+  assert.equal(rows(sql).length, 3, "Minute denials consume no daily slots");
+  assert.equal(sql.prepare("SELECT sum(token_budget) AS total FROM groq_minute_usage").get().total, 6900);
+  sql.exec("UPDATE live_ideas_quota SET day=date('now','-1 day')");
+  assert.equal(await reserveLiveIdeas(db, owner(99), randomUUID(), "conversation",
+    { at: now + 64_999, tokens: 101 }), "minute", "Daily reset does not clear minute slots");
+  assert.equal(await reserveLiveIdeas(db, owner(99), randomUUID(), "conversation",
+    { at: now + 65_000, tokens: 2300 }), "allowed");
+  assert.equal(sql.prepare("SELECT count(*) AS total FROM groq_minute_usage").get().total, 1);
+});
+
+test("Groq count cap reserves no more than 24 requests below token ceiling, excluding duplicates", async t => {
+  const { db, sql } = fixture(t);
+  const estimate = { at: Date.now(), tokens: 200 };
+  for (let i = 0; i < 24; i++)
+    assert.equal(await reserveLiveIdeas(db, owner(i), turn, "conversation", estimate), "allowed");
+  assert.equal(await reserveLiveIdeas(db, owner(0), turn, "conversation", estimate), "duplicate");
+  assert.equal(await reserveLiveIdeas(db, owner(24), turn, "conversation", estimate), "minute");
+  assert.equal(rows(sql).length, 24);
+  assert.equal(sql.prepare("SELECT count(*) AS total FROM groq_minute_usage").get().total, 24);
 });
