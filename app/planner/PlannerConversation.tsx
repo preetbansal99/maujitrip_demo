@@ -9,7 +9,7 @@ import Link from "@/components/PageLink";
 import { useHydrated } from "@/lib/browser-defaults";
 import { sensitiveTripText } from "@/lib/ai/chat-privacy";
 import {
-  chatStorageKeys, EMPTY_NOTEBOOK, HISTORY_LIMIT, PRIVACY_MESSAGE, WELCOME,
+  catalogueDraft, chatStorageKeys, EMPTY_NOTEBOOK, HISTORY_LIMIT, PRIVACY_MESSAGE, WELCOME,
   freshSession, readNotebook, replyText, requestReply, type ChatSession, type Offer, type ThreadMessage,
 } from "./chat-store";
 import { TravellerMemory } from "./TravellerMemory";
@@ -42,6 +42,7 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
 }) {
   const restored = useHydrated();
   const [loadedScope, setLoadedScope] = useState(scope);
+  const [draft] = useState(() => typeof window !== "undefined" ? catalogueDraft(window.location?.search ?? "") : "");
   const [savedNotebook, setNotebook] = useState(() => {
     if (scope !== null) return readNotebook(scope || undefined);
     const blank = freshSession();
@@ -53,9 +54,12 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
   if (scope !== loadedScope && scope !== null) {
     const previous = readNotebook(scope || undefined);
     const pending = savedNotebook.sessions;
-    setNotebook(pending.some(chat => chat.messages.length > 1)
+    // A catalogue link opens a new, unsent draft. Do not edit the previous trip,
+    // silently submit, or evict the oldest chat just because the link was opened.
+    const hasMessages = pending.some(chat => chat.messages.length > 1);
+    setNotebook(hasMessages || draft
       ? {
-          sessions: [...pending, ...previous.sessions.filter(chat => chat.messages.length > 1)].slice(0, HISTORY_LIMIT),
+          sessions: [...pending, ...previous.sessions.filter(chat => chat.messages.length > 1)].slice(0, HISTORY_LIMIT + Number(!hasMessages)),
           activeId: savedNotebook.activeId,
         }
       : previous);
@@ -80,6 +84,14 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
   const shell = useRef<HTMLDivElement>(null);
   const openScreen = messages.length === 1;
   const last = messages.at(-1);
+  const starterDraft = restored && openScreen && !composerRevision ? draft : "";
+  useEffect(() => {
+    if (!draft || !restored || starterDraft) return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("destination")) return;
+    url.searchParams.delete("destination");
+    window.history.replaceState(window.history.state, "", url);
+  }, [draft, restored, starterDraft]);
   const lastUser = messages.findLastIndex(m => m.role === "user");
   const interrupted = !loading && last?.role === "user";
 
@@ -300,7 +312,7 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
   const placeholder = openScreen ? "Where would you like to go?" : plannerState.awaitingOrigin ? "Where are you leaving from?" :
     (plannerState.pendingPlace || plannerState.ideaDestination && !plannerState.destination || plannerState.phase === "guiding") ? "Ask a follow-up" : ({
       destination: "Where to?", days: "How many days?", pax: "How many travellers?",
-      budgetInr: "Total budget in ₹", done: "Ask a follow-up",
+      budgetInr: "Budget in ₹ or no cap", done: "Ask a follow-up",
     })[plannerState.currentSlot];
   const sidebarProps = {
     notebook, saved: saved && !storageUnavailable, onNew: newSession, onSelect: switchSession, onDelete: deleteSession,
@@ -341,13 +353,20 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
           <div className="planner-thread">
             <div className="planner-messages" ref={transcript} role="log" aria-label="Trip conversation" tabIndex={0}>
               <div className="planner-column">
-                {messages.map((msg, i) => {
-                  if (msg.id === WELCOME) return null;
-                  if (msg.role === "user") return (
-                    <div key={msg.id} data-role="user" data-last-user={i === lastUser ? "" : undefined}>
-                      <p className="planner-bubble"><span className="sr-only">You: </span>{msg.content}</p>
+                {messages.map((record, i) => {
+                  if (record.id === WELCOME) return null;
+                  if (record.role === "user") return (
+                    <div key={record.id} data-role="user" data-last-user={i === lastUser ? "" : undefined}>
+                      <p className="planner-bubble"><span className="sr-only">You: </span>{record.content}</p>
                     </div>
                   );
+                  // Earlier versions offered "Plan it" before asking how long
+                  // the trip was. Don't let an incompatible package overwrite
+                  // that answer. Copy and Read aloud use the same visible card.
+                  const msg = i < lastUser && record.packages?.length && plannerState.days
+                    ? { ...record, packages: record.packages.filter(pkg =>
+                        pkg.destination === plannerState.destination && pkg.durationDays === plannerState.days) }
+                    : record;
                   return (
                     <article key={msg.id} data-role="assistant" aria-label="Trip planner reply">
                       <TripReply msg={msg} onSend={send} planToPrompt={planToPrompt} loading={loading} />
@@ -397,7 +416,7 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
         <section className="planner-column planner-composer" aria-label="Plan your trip">
           {openScreen && <h1>Plan your trip</h1>}
           {feedback && <p className="planner-feedback" role="status">{feedback}</p>}
-          <TripComposer key={composerRevision} loading={loading} starter={openScreen} placeholder={placeholder}
+          <TripComposer key={composerRevision} loading={loading} starter={openScreen} placeholder={placeholder} starterDraft={starterDraft}
             onSend={send} onStop={stopRequest} planToPrompt={planToPrompt} />
         </section>
         <p className="planner-disclaimer">Sample prices only. No live bookings or payments.{" "}

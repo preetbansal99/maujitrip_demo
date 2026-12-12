@@ -1,0 +1,56 @@
+.voy-account {
+  color: var(--v-ink);
+  font-family: var(--v-font);
+  width: min(var(--v-max), 92%);
+  margin-inline: auto;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: center;
+  gap: clamp(32px, 7vw, 100px);
+  padding-block: clamp(30px, 7vh, 88px);
+}
+.voy-account figure { position: relative; height: clamp(500px, 69vh, 724px); overflow: hidden; border-radius: 24px; }
+.voy-account figure img { object-fit: cover; width: 100%; height: 100%; }
+.voy-account figcaption {
+  position: absolute; inset: auto 0 0; padding: 80px 28px 28px;
+  background: linear-gradient(transparent, rgb(15 15 15 / 72%)); color: white; font-size: .88rem;
+}
+.voy-account-form { width: min(100%, 26rem); min-width: 0; overflow-wrap: anywhere; }
+.voy-account h1 { font: 530 clamp(2.3rem, 4vw, 3.3rem)/1.05 var(--v-display, var(--v-font)); letter-spacing: -.055em; }
+.voy-account p { font-size: .94rem; color: var(--v-muted); line-height: 1.55; margin-top: 14px; }
+.voy-account .voy-account-modes { display: flex; margin-block: 24px; padding: 4px; background: #eae9e5; border-radius: 100px; }
+.voy-account-modes button { flex: 1; border-radius: inherit; }
+.voy-account-modes [aria-pressed="true"] { background: var(--v-white); box-shadow: 0 1px 3px #0001; }
+.voy-account :is(a,button) {
+  min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: .9rem; font-weight: 520; cursor: pointer; gap: 10px;
+}
+.voy-account label { display: block; margin-block: 16px 7px; font-weight: 530; font-size: .92rem; }
+.voy-account input { display: block; border: 1px solid #828783; border-radius: 12px; background: var(--v-white); padding: 11px 15px; width: 100%; font-size: 1rem; }
+.voy-account small { display: block; font-size: .81rem; color: var(--v-muted); margin-top: 6px; }
+.voy-account .voy-account-primary {
+  width: 100%; margin-top: 24px; background: var(--v-accent); color: var(--v-white);
+  min-height: 50px; border-radius: 100px;
+}
+.voy-account-links { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.voy-account-guest { margin-top: 10px; width: 100%; }
+.voy-account :is(.voy-account-guest, .voy-account-links > :not(.voy-account-primary)) { text-decoration: underline; text-underline-offset: 4px; }
+.voy-account button:disabled { opacity: .65; cursor: default; }
+.voy-account [role="alert"] { color: #922c19; margin-top: 12px; font-weight: 520; }
+.voy-account :is(input,button,a):focus-visible { outline: 2px solid var(--v-ink); outline-offset: 2px; }
+@media (max-width: 46rem) {
+  .voy-account { grid-template-columns: 1fr; justify-items: center; align-content: start; gap: 26px; width: min(89%, 26rem); }
+  .voy-account figure { width: 100%; height: clamp(106px, 19dvh, 154px); border-radius: 16px; }
+  .voy-account figure img { object-position: 50% 32%; }
+  .voy-account figcaption { font-size: .76rem; padding: 42px 16px 13px; }
+}
+@media (max-width: 46rem) and (max-height: 700px) { .voy-account figure { display: none; } }
+@media (hover:hover) and (pointer:fine) {
+  .voy-account .voy-account-primary:hover { background: #364245; }
+  .voy-account-modes button[aria-pressed="false"]:hover { background: #ffffff66; }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .voy-account-primary svg { transition: transform .28s ease; }
+  .voy-account-primary:hover svg { transform: translateX(4px); }
+}

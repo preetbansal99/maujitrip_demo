@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import Link from "@/components/PageLink";
 import {Pause,Play} from "lucide-react";
-import {tripPhoto} from "./tripPhotos";
+import {journeyPhoto} from "./journeyData";
 import "./holiday-list.css";
 
 type Choice={id:string;title:string;href:string};
@@ -36,7 +36,7 @@ export default function HolidayPortrait({choices}:{choices:Choice[]}) {
     onPointerEnter={e=>{if(e.pointerType==="mouse")setHover(true)}} onPointerLeave={()=>setHover(false)}
     onFocus={e=>{if(e.target.matches(":focus-visible"))setFocus(true)}} onBlur={()=>setFocus(false)}>
     <Link href={current.href}>
-      <img key={current.id} src={tripPhoto(current.id)} alt="" decoding="async"/>
+      <img key={current.id} src={journeyPhoto(current.id)} alt="" loading="lazy" decoding="async"/>
       <span>{current.title}<small>Tour packages</small></span>
     </Link>
     <div>{choices.map((c,i)=><button type="button" key={c.id} aria-label={"Show "+c.title+" photo"} aria-pressed={i===index} onClick={()=>setIndex(i)}/>)}</div>

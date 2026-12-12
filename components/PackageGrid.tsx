@@ -1,7 +1,9 @@
 "use client";
 import {useState, type ReactNode} from "react";
 import Link from "./PageLink";
-import {tripPhoto} from "./tripPhotos";
+import {journeyPhoto,withPreferences} from "./journeyData";
+import JourneyHeart,{useShortlist} from "./JourneyHeart";
+import {ArrowUpRight,Heart} from "lucide-react";
 import {SlidersHorizontal,ChevronUp,Plane,Hotel,Utensils,Car,MapPin,TrainFront} from "lucide-react";
 
 type Row={price:number|null;nights:number|null;location:string;inclusions:string[];days?:number|null;summary?:string|null;places?:string[];title:string;slug:string;priceBasis:string|null;domestic?:boolean};
@@ -26,9 +28,12 @@ function Checks({title,options,values,update,searchable=false}:{title:string;opt
   </Group>;
 }
 const money=(n:number)=>"₹"+n.toLocaleString("en-IN");
-export default function PackageGrid({rows}:{rows:Row[]}){
+type Props={ rows:Row[]; preferences?:Record<string,string>; saved?:boolean };
+export default function PackageGrid({rows,preferences={},saved=false}:Props){
+  const favourites=useShortlist();
+  const [onlySaved,setOnlySaved]=useState(saved);
   const regional=rows.some(i=>i.domestic===true)&&rows.some(i=>i.domestic===false);
-  const [region,setRegion]=useState<boolean|null>(regional?true:null);
+  const [region,setRegion]=useState<boolean|null>(null);
   const subset=rows.filter(x=>region===null||x.domestic===region);
   const prices=rows.flatMap(x=>x.price==null?[]:[x.price]);
   const max=prices.length?Math.max(...prices):0,min=prices.length?Math.min(...prices):0;
@@ -43,14 +48,18 @@ export default function PackageGrid({rows}:{rows:Row[]}){
   const [include,setInclude]=useState<string[]>([]);
   const [version,setVersion]=useState(0);
   const [sort,setSort]=useState("Recommended");
-  const visible=items.filter(x=>(region===null||x.domestic===region)&&(!length.length||length.includes(String(x.nights)))&&(!where.length||where.includes(x.location))&&include.every(s=>x.tags.some(t=>s===t.label))&&
+  const visible=items.filter(x=>(!onlySaved||favourites.includes(x.slug))&&(region===null||x.domestic===region)&&(!length.length||length.includes(String(x.nights)))&&(!where.length||where.includes(x.location))&&include.every(s=>x.tags.some(t=>s===t.label))&&
     ((price===max&&low===min)||(x.price!=null&&x.price<=price&&x.price>=low)));
   if(sort==="Shortest first")visible.sort((a,b)=>compare(a.nights,b.nights,1));
   else if(sort!=="Recommended")visible.sort((a,b)=>compare(a.price,b.price,sort==="Price: low to high"?1:-1));
   const [filtersOpen,setFiltersOpen]=useState(false);
-  function reset(){setRegion(null);setLength([]);setWhere([]);setPrice(max);setLow(min);setSort("Recommended");setInclude([]);setVersion(v=>v+1)}
+  function reset(){setOnlySaved(false);setRegion(null);setLength([]);setWhere([]);setPrice(max);setLow(min);setSort("Recommended");setInclude([]);setVersion(v=>v+1)}
   return <>
-    {regional&&<div className="hl-region">{[true,false,null].map(v=><button key={String(v)} type="button" aria-pressed={region===v} onClick={()=>{reset();setRegion(v)}}>{v===null?"All trips":v?"Domestic":"International"}</button>)}</div>}
+    <div className="hl-region">{regional&&[null,true,false].map(v=><button key={String(v)} type="button" aria-pressed={!onlySaved&&region===v} onClick={()=>{reset();setRegion(v)}}>{v===null?"All trips":v?"Domestic":"International"}</button>)}
+      <button type="button" aria-pressed={onlySaved} onClick={()=>{setRegion(null);setOnlySaved(!onlySaved)}}>
+        <Heart size={15} fill={onlySaved?"currentColor":"none"} aria-hidden="true"/> Favourites ({favourites.length})
+      </button>
+    </div>
     <div className="hl-list">
     <aside className="hl-refine">
       <button className="hl-toggle" type="button" aria-expanded={filtersOpen} aria-controls="hl-refinements" onClick={()=>setFiltersOpen(!filtersOpen)}>
@@ -79,28 +88,30 @@ export default function PackageGrid({rows}:{rows:Row[]}){
         </select>
       </div>
       {visible.length?<div className="hl-cards">{visible.map(x=><article key={x.slug}>
-        <Link href={"/holidays/packages/"+x.slug} aria-label={"View package: "+x.title}>
+        <Link href={withPreferences("/holidays/packages/"+x.slug,preferences)} aria-label={"View package: "+x.title}>
           <div className="hl-scene">
-            <img src={tripPhoto(x.slug)} alt="" width="440" height="288" loading="lazy" decoding="async"/>
+            <img src={journeyPhoto(x.slug)} alt="" width="440" height="288" loading="lazy" decoding="async"/>
+            {x.location&&<span className="j-place"><MapPin size={13} aria-hidden="true"/>{x.location}</span>}
           </div>
           <div className="hl-copy">
-            <div className="hl-byline">{x.location&&<span>{x.location}</span>}
+            <div className="hl-byline">
               {x.days!=null&&x.nights!=null&&<span>{x.days} {x.days===1?"day":"days"} / {x.nights} {x.nights===1?"night":"nights"}</span>}
             </div>
             <h3>{x.title}</h3>
-            {!!x.places?.length&&<p>{x.places.join(" · ")}</p>}
-            {x.summary&&<p>{x.summary}</p>}
+            {!!x.places?.length&&<p>{x.places.slice(0,3).join(" · ")}{x.places.length>3?" +"+(x.places.length-3):""}</p>}
+            {!x.places?.length&&x.summary&&<p>{x.summary}</p>}
             {!!x.tags.length&&<ul className="hl-amenities" aria-label="Included">
-              {x.tags.map(({label,Icon})=><li key={label}><Icon aria-hidden="true" size={15}/>{label}</li>)}
+              {x.tags.slice(0,3).map(({label,Icon})=><li key={label}><Icon aria-hidden="true" size={15}/>{label}</li>)}
             </ul>}
           </div>
           <div className="hl-rate">
             {x.price!=null?<div><p>{/per person/i.test(x.priceBasis||"")?"From, per person":x.priceBasis||"Published price"}</p>
               <strong>{money(x.price)}</strong></div>:<p>Price on request</p>}
-            <span>View package</span>
+            <span>View trip <ArrowUpRight size={16}/></span>
           </div>
         </Link>
-      </article>)}</div>:<p role="status">No packages match these filters. <button onClick={reset} className="font-bold underline">Show all</button></p>}
+        <JourneyHeart slug={x.slug} title={x.title}/>
+      </article>)}</div>:<p role="status">{onlySaved&&!favourites.length?"Tap the heart on a trip to save it on this device.":"No packages match these filters."} <button onClick={reset} className="font-bold underline">Show all</button></p>}
     </div>
   </div></>;
 }

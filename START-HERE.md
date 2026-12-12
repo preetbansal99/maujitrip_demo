@@ -1,3 +1,6 @@
 # Start here
 
-The [README](README.md) covers setup, database initialization, tests and the limits of this demo. There are no external credentials to copy and no live data to import. Use the pinned files as a pair; see [catalogue notes](docs/CATALOG.md).
+- Run the demo from the [README](README.md) with your own local database.
+- Open the homepage to explore trips, or open `/planner` to build an itinerary.
+- [Redesign notes](docs/redesign/) document the source reference, walkthrough timing and verification.
+- This is a demo: sample prices, no bookings or payments.

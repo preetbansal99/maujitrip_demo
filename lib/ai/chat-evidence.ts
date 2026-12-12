@@ -1,6 +1,7 @@
 // Read-only, server-side facts. Only the bundled public edition is in scope.
 // Never mix prices from the illustrative planner or links from a model into these turns.
 import { catalogQuery, readCatalog, readInfo, type Listing } from "../server/catalog";
+import { isFlexibleBudget } from "../planner/budget";
 
 export type ChatSource = { label: string; href: string };
 export type ChatEvidence = { reply: string; sources: ChatSource[] };
@@ -88,7 +89,8 @@ async function packageEvidence(text: string, context: Context): Promise<ChatEvid
   if (!matches.length && !byType) return null;
   if (!matches.length) {
     // Don't override an existing sample plan or its own calculation tools.
-    if (/\b(this package|my package|the package|cheaper|breakdown|break down|budget|estimate|under)\b/.test(text)) return null;
+    if (/\b(this package|my package|the package|cheaper|breakdown|break down|budget|estimate|under)\b/.test(text)
+        || isFlexibleBudget(text)) return null;
     const targets = listed.filter(p => p.destination && mentions(text, p.destination) &&
       !mentions(text, "from " + p.destination));
     if (!targets.length) {

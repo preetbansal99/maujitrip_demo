@@ -1,5 +1,5 @@
 // Initialize a fresh, local-only Worker database. Never accept a remote target.
-import {existsSync, mkdirSync, writeFileSync} from "node:fs";
+import {existsSync, mkdirSync, writeFileSync, readFileSync} from "node:fs";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
@@ -15,7 +15,9 @@ if (existsSync(state+"/v3/d1")) {
   throw Error("Existing local D1 state found. Use a fresh checkout rather than overwriting it.");
 }
 mkdirSync(state, {recursive:true});
-for (const file of ["0000_planner.sql","0001_demo_accounts.sql","0002_catalog.sql"]) {
+const {entries} = JSON.parse(readFileSync("drizzle/meta/_journal.json", "utf8"));
+for (const {tag} of entries) {
+  const file = tag + ".sql";
   const result = spawnSync(process.execPath, [
     "--import","./scripts/sites-env.mjs","./node_modules/wrangler/bin/wrangler.js",
     "d1","execute","DB","--local","--config",config,"--persist-to",state,
@@ -24,5 +26,5 @@ for (const file of ["0000_planner.sql","0001_demo_accounts.sql","0002_catalog.sq
   if (result.error) throw result.error;
   if (result.status !== 0) throw Error("Migration failed: "+file);
 }
-writeFileSync(marker, "0002_catalog\n", {flag:"wx"});
+writeFileSync(marker, entries.at(-1).tag + "\n", {flag:"wx"});
 console.info("Local D1 initialized. Start the demo with npm start.");

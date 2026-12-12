@@ -7,7 +7,7 @@ import { stories } from "./stories";
 export default function Blog() {
   return <>
     <Header />
-    <main className="mt-read">
+    <main className="mt-read journeys">
       <div className="mt-read-inner">
         <h1>Stories for your next trip</h1>
         <p className="mt-read-deck">Where to stay, what to ask and how much time to leave between stops.</p>

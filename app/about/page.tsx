@@ -7,7 +7,7 @@ import "@/components/Editorial.css";
 export default function AboutPage() {
   return <>
     <Header />
-    <main className="mt-read">
+    <main className="mt-read journeys">
       <div className="mt-read-inner">
         <div className="mt-read-feature">
           <div>
@@ -19,7 +19,7 @@ export default function AboutPage() {
               <Link className="mt-read-link" href="/planner">Try the planner</Link>
             </div>
           </div>
-          <img src="/images/trips/adventure.webp" alt="" width="412" height="412" />
+          <img src="/images/journeys/manali.webp" alt="" width="412" height="412" />
         </div>
         <div className="mt-read-split">
           <div className="mt-read-text">

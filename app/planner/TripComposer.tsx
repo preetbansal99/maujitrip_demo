@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowUp, ChevronRight, Globe2, MapPin, Mountain, Plus, Square, Waves, X } from "lucide-react";
+import { ArrowUp, ChevronRight, Globe2, Plus, Square, X } from "lucide-react";
 import { sensitiveTripText } from "@/lib/ai/chat-privacy";
 import { demoPackages } from "@/data/inventory";
 import { INTERVIEW_CHIPS } from "@/lib/planner/engine";
@@ -11,9 +11,9 @@ const PROMPTS = [
   "Plan 7 days in Kerala for 4 people",
 ];
 const STARTERS = [
-  { label: "Goa", icon: Waves },
-  { label: "Himachal", icon: Mountain },
-  { label: "Kerala", icon: MapPin },
+  { label: "Goa", art: "beach" },
+  { label: "Himachal", art: "adventure" },
+  { label: "Varanasi", art: "pilgrimage" },
 ];
 
 const SAMPLE_TRIPS = [
@@ -29,14 +29,16 @@ interface Props {
   loading: boolean;
   starter: boolean;
   placeholder: string;
+  starterDraft?: string;
   onSend: (text: string) => void;
   onStop: () => void;
   planToPrompt: (pkg: Offer) => string;
 }
 
 // Keep drafts out of localStorage and avoid re-rendering the transcript on each keystroke.
-export function TripComposer({ loading, starter, placeholder, onSend, onStop, planToPrompt }: Props) {
-  const [value, setValue] = useState("");
+export function TripComposer({ loading, starter, placeholder, starterDraft = "", onSend, onStop, planToPrompt }: Props) {
+  const [edited, setValue] = useState<string>();
+  const value = edited ?? starterDraft;
   const [error, setError] = useState("");
   const tools = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -116,9 +118,10 @@ export function TripComposer({ loading, starter, placeholder, onSend, onStop, pl
     {error && <p role="alert" id="planner-input-error">{error}</p>}
     {starter && (
       <div className="planner-chips" role="group" aria-label="Choose a destination">
-        {STARTERS.map(({ label, icon: Icon }) =>
+        {STARTERS.map(({ label, art }) =>
           <button type="button" key={label} className="planner-chip" onClick={() => choose(label)}>
-            <Icon size={16} aria-hidden="true" />{label}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/images/trips/${art}.webp`} width={26} height={26} alt="" decoding="async" />{label}
           </button>
         )}
         <button type="button" className="planner-chip" aria-haspopup="dialog" onClick={() => tools.current?.showModal()}>

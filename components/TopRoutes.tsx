@@ -1,7 +1,7 @@
 import Link from "@/components/PageLink";
 import { Plane } from "lucide-react";
 import type {HomeCatalog} from "@/lib/server/catalog";
-import {tripPhoto} from "./tripPhotos";
+import {journeyPhoto} from "./journeyData";
 import "@/app/pixel-home.css";
 export default function TopRoutes({flights}:Pick<HomeCatalog,"flights">) {
   if(!flights.length)return null;
@@ -11,7 +11,7 @@ export default function TopRoutes({flights}:Pick<HomeCatalog,"flights">) {
     </h2>
     <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
       {flights.map(r=><li key={r.id}><Link href={"/flights?"+new URLSearchParams({from:r.fromCode||r.origin,to:r.toCode||r.destination})}>
-        <img alt="" loading="lazy" width="48" height="48" src={tripPhoto(({BOM:"beach",BLR:"heritage",HYD:"family",CCU:"temple"} as Record<string,string>)[r.fromCode??""]??"agra")}/>
+        <img alt="" loading="lazy" width="48" height="48" src={journeyPhoto(r.destination)}/>
         <div><span>{r.fromCode??r.origin} <Plane fill="currentColor" size={17} aria-label="to"/> {r.toCode??r.destination}</span>
          <small>{r.origin} – {r.destination}</small></div>
       </Link></li>)}

@@ -13,10 +13,20 @@ async function assertPage(path,code=200,options={}) {
   assert.equal(response.status,code, path+": "+response.status+" "+text.slice(0,150));checks++;
   return path.startsWith("/api/")?JSON.parse(text):text;
 }
+const token=process.env.CATALOG_TOKEN;
 assert.ok(packages.length>=16,"Review assertions when updating the capture");
-const missingImport = await fetch(base+"/api/catalog/import",{method:"POST",redirect:"manual"});
-assert.ok([404,405].includes(missingImport.status),"Remote data import must stay disabled");
-await missingImport.body?.cancel();
+if(token){
+  const page=await assertPage("/api/holidays");
+  assert.equal(page.count,0); assert.equal(page.capturedAt,null);
+  assert.match(await assertPage("/holidays"),/imported yet/);
+  const post=(token,code,body)=>assertPage("/api/catalog/import",code,{method:"POST",headers:{authorization:"Bearer "+token},body});
+  await post("bad",403); await post(token,400,'{"external":"not permitted"}');
+  const write=await post(token,200);
+  assert.equal(write.digest,input.digest);assert.equal(write.state,"activated");
+  assert.equal((await post(token,200)).state,"unchanged");
+} else {
+  await assertPage("/api/catalog/import",404,{method:"POST"});
+}
 const list=await assertPage("/api/holidays?limit=48");
 assert.doesNotMatch(JSON.stringify(list),/https?:\/\/|sourceUrl|imageUrls|listingUrl|detailUrl/);
 assert.equal(list.total,packages.length);assert.equal(list.liveAvailability,false);
@@ -75,4 +85,4 @@ assert.match(await assertPage("/bus?from=Delhi&to=Jaipur"),/Delhi to Jaipur/);
 assert.match(await assertPage("/flights?from=DEL&to=GOI"),/Delhi to Goa/);
 assert.match(await assertPage("/hotels?destination=Goa"),/Taj Resort/);
 for(const route of ["/","/account","/planner","/cancellation-refund","/terms","/privacy-policy","/user-agreement"])await assertPage(route);
-console.log({ok:true,mode:"frozen catalogue + no import endpoint",checks,packages:packages.length});
+console.log({ok:true,mode:token?"secret-gated D1 batch":"SQL file + disabled endpoint",checks,packages:packages.length});

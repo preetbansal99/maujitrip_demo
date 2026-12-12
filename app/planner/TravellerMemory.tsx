@@ -60,12 +60,12 @@ export function TravellerMemory({ open, onClose }: { open: boolean; onClose: () 
       onClick={e=>{ if(e.target===e.currentTarget)onClose() }}>
       <div className="relative p-5">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-[#17322c]">Travel preferences</h2>
+          <h2 className="font-display text-lg font-bold text-[color:var(--plan-ink)]">Travel preferences</h2>
           <button
             type="button"
             aria-label="Close memory"
             onClick={onClose}
-            className="rounded-full p-1.5 text-gray-500 hover:bg-[#efeee7] cursor-pointer"
+            className="rounded-full p-1.5 text-gray-500 hover:bg-[var(--plan-paper)] cursor-pointer"
           >
             <X size={17} />
           </button>
@@ -75,10 +75,10 @@ export function TravellerMemory({ open, onClose }: { open: boolean; onClose: () 
         ) : signedOut ? (
           <p className="my-3"><Link className="font-semibold underline" href="/account">Log in or sign up</Link> to save travel preferences.</p>
         ) : <>
-        <p className="mt-1 text-sm text-[#4b5563]">
+        <p className="mt-1 text-sm text-[color:var(--plan-muted)]">
           Save a note to your demo account, like “I prefer early flights.” Leave out personal and payment details.
         </p>
-        <pre className="mt-3 rounded-xl bg-[#efeee7] p-3.5 text-sm text-[#1f2937] whitespace-pre-wrap font-sans">
+        <pre className="mt-3 rounded-xl bg-[var(--plan-paper)] p-3.5 text-sm text-[color:var(--plan-ink)] whitespace-pre-wrap font-sans">
           {memoryText || "No preferences saved yet."}
         </pre>
         <form onSubmit={handleSaveMemoryNote} className="mt-3 flex gap-2">
@@ -89,12 +89,12 @@ export function TravellerMemory({ open, onClose }: { open: boolean; onClose: () 
             placeholder="Add a travel preference"
             aria-label="New travel preference"
             maxLength={200}
-            className="flex-1 min-w-0 rounded-xl bg-[#efeee7]/60 px-3.5 py-2.5 text-[15px] outline-none placeholder:text-gray-500"
+            className="flex-1 min-w-0 rounded-xl bg-[var(--plan-paper)]/60 px-3.5 py-2.5 text-[15px] outline-none placeholder:text-gray-500"
           />
           <button
             type="submit"
             disabled={saving || !memoryNoteInput.trim()}
-            className="shrink-0 rounded-xl bg-[#a64226] px-4 py-2.5 text-[15px] font-bold text-white hover:bg-[#17322c] cursor-pointer"
+            className="shrink-0 rounded-full bg-[var(--plan-ink)] px-4 py-2.5 text-[15px] font-bold text-white hover:bg-[#364245] cursor-pointer"
           >
             {saving ? "Saving…" : "Save"}
           </button>
@@ -102,7 +102,7 @@ export function TravellerMemory({ open, onClose }: { open: boolean; onClose: () 
         </>}
         {memoryError && <p role="alert" className="text-red-700">{memoryError}</p>}
         {memorySavedBanner && (
-          <p className="mt-2 text-sm font-semibold text-[#a64226]">
+          <p className="mt-2 text-sm font-semibold text-[color:var(--plan-ink)]">
             Preference saved to your account.
           </p>
         )}

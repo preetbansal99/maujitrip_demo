@@ -10,7 +10,7 @@ export function TripPictures({pictures}:{pictures:string[]}){
   const [selected,setSelected]=useState<number|null>(null);
   const change=(d:number)=>setSelected(i=>((i??0)+d+pictures.length)%pictures.length);
   return <figure>
-    <div className="pkg-gallery">
+    <div className="pkg-gallery" data-size={pictures.length}>
       {pictures.slice(0,5).map((src,i)=><button key={src} type="button" aria-label={"Show illustration "+(i+1)} onClick={()=>setSelected(i)}>
         <img alt="" src={src} decoding="async" fetchPriority={i===0?"high":"auto"}/>
         {i===4&&pictures.length>5&&<span>+{pictures.length-5} more</span>}
@@ -35,11 +35,12 @@ function endDate(date:string,nights:number|null){
   return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"});
 }
 
-export function TripSummary({item}:{item:Listing}) {
+export function TripSummary({item,preferences={}}:{item:Listing;preferences?:Record<string,string>}) {
   const today=useSuggestedDate(0);
   const min=Math.max(1,item.minTravellers||1),max=Math.max(min,item.maxTravellers??9);
-  const [guests,setGuests]=useState(Math.min(max,Math.max(min,2)));
-  const [date,setDate]=useState("");
+  const requested=Number(preferences.adults||0);
+  const [guests,setGuests]=useState(Math.min(max,Math.max(min,requested||2)));
+  const [date,setDate]=useState(preferences.departure||"");
   const past=Boolean(today&&date&&date<today);
   const review=useRef<HTMLDialogElement>(null);
   const unit=item.pricePerPerson, list=item.originalPricePerPerson;
@@ -73,6 +74,9 @@ export function TripSummary({item}:{item:Listing}) {
           {Array.from({length:max-min+1},(_,i)=><option key={i} value={min+i}>{min+i} {min+i===1?"guest":"guests"}</option>)}
         </select>
       </label>
+      {!!requested&&(requested<min||requested>max)&&<p className="j-est-note">You searched for {requested} {requested===1?"adult":"adults"}. This estimate supports {min}–{max} guests.</p>}
+      {!!Number(preferences.children)&&<p className="j-est-note">Children in your search: {preferences.children}. Only adults are priced here. Check child rates separately.</p>}
+      {preferences.return&&<p className="j-est-note">Requested return: {preferences.return}{preferences.flex?" (±"+preferences.flex+" days)":""}. The package length determines the end date.</p>}
       <button type="button" className="pkg-action" aria-haspopup="dialog" onClick={showReview} disabled={past}>Review estimate</button>
       <p className="pkg-small">Demo only · No bookings or live quotes</p>
     </div>
@@ -89,8 +93,8 @@ export function TripSummary({item}:{item:Listing}) {
       {item.twoAdultTotalInr!=null&&<p>Undated reference for two adults: <b>{money(item.twoAdultTotalInr)}</b> including GST, as listed.</p>}
       <p>{item.taxNote}</p>{item.note&&<p className="pkg-note">{item.note}</p>}
       {item.maxTravellers==null&&<p>Preview limit: {max} guests. No maximum was listed.</p>}
-      <p>No availability check or booking. The planner uses separate samples and won’t carry over your selections.</p>
-      <Link className="pkg-action" href="/planner">Plan a sample itinerary</Link>
+      <p>No availability check or booking. The planner uses separate samples and won’t carry over dates or guest counts.</p>
+      <Link className="pkg-action" href={item.destination?"/planner?destination="+encodeURIComponent(item.destination):"/planner"}>Plan a sample itinerary</Link>
     </dialog>
   </aside>;
 }

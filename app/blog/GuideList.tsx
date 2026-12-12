@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "@/components/PageLink";
-import { tripPhoto } from "@/components/tripPhotos";
+import { journeyPhoto } from "@/components/journeyData";
 
 type Card = {
   slug: string; title: string; intro: string; topic: string;
@@ -40,7 +40,7 @@ export default function GuideList({ cards }: { cards: Card[] }) {
     </div>
     <section id="guide-results" tabIndex={-1} aria-label="Matching guides">
       {lead && <Link className="mt-read-feature mt-read-feature-link" href={"/blog/" + lead.slug}>
-        <img width="412" height="412" src={tripPhoto(lead.image)} alt="" />
+        <img width="412" height="412" src={journeyPhoto(lead.topic)} alt="" />
         <div>
           <p className="mt-read-label">{lead.topic} · {lead.category}</p>
           <h2>{lead.title}</h2>
@@ -50,7 +50,7 @@ export default function GuideList({ cards }: { cards: Card[] }) {
       </Link>}
       <div className="mt-read-index">
         {others.map(s => <Link key={s.slug} href={"/blog/" + s.slug} className="mt-read-entry">
-          <img width="112" height="112" src={tripPhoto(s.image)} loading="lazy" alt="" />
+          <img width="112" height="112" src={journeyPhoto(s.topic)} loading="lazy" alt="" />
           <div>
             <p className="mt-read-label">{s.topic} · {s.category}</p>
             <h2>{s.title}</h2>

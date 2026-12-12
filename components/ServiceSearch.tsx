@@ -4,7 +4,8 @@ import Link from "@/components/PageLink";
 import { ArrowLeftRight, Search } from "lucide-react";
 import {useSuggestedDate} from "@/lib/browser-defaults";
 import {DateField,Party,dateAfter,type Values} from "./SearchControls";
-import {tripPhoto} from "./tripPhotos";
+import {journeyPhoto,journeyParams,withPreferences} from "./journeyData";
+import JourneyIntro from "./JourneyIntro";
 
 const stayTypes=["Hotels","Homes & Villas","Resorts","Apartments"];
 
@@ -18,10 +19,7 @@ export function HotelSearch({initial,examples}:{initial:Values;examples:string[]
   const checkin=start||today;
   const next=dateAfter(checkin);
   return <section className="mt-hotels ticket-scene ticket-stays">
-    <div className="ticket-picture">
-      <img alt="" src="/images/trips/hotel-cover.webp" fetchPriority="high"/>
-      <div className="ticket-intro"><h1>Find a place <em>to stay</em></h1></div>
-    </div>
+    <JourneyIntro section="Hotels" scene="hotel" primary="A place" secondary="to stay" deck="Choose a city and dates to compare listed stays." compact/>
     <form className="ticket" action="/hotels" method="get" onSubmit={event=>{if(stay!=="Hotels")event.preventDefault()}}>
       <div className="ticket-bar">
         <div className="ticket-modes" role="group" aria-label="Property type">
@@ -60,10 +58,7 @@ export function BusSearch({initial,examples,routes=[]}:{initial:Values;examples:
   const matches=routes.filter(route=>route.origin.toLowerCase()===departure);
   const arrivals=routes.length?[...new Set((matches.length?matches:routes).map(route=>route.destination))]:examples;
   return <><section className="mt-coach-search ticket-scene ticket-coach">
-    <div className="ticket-picture">
-      <img alt="" src="/images/trips/bus-cover.webp" fetchPriority="high"/>
-      <div className="ticket-intro"><h1>India <em>by bus</em></h1></div>
-    </div>
+    <JourneyIntro section="Bus" scene="bus" primary="India" secondary="by road" deck="Pick a departure city to see where you can go by bus." compact/>
     <form action="/bus" method="get" className="ticket" onSubmit={event=>{
       if(!from.trim()||!to.trim()||from.trim().toLowerCase()===to.trim().toLowerCase()){
         event.preventDefault();setError("Choose different departure and arrival cities.");
@@ -86,11 +81,11 @@ export function BusSearch({initial,examples,routes=[]}:{initial:Values;examples:
   {!initial.from&&!initial.to&&starts.length>0&&routes.length>0&&Number(initial.page||1)===1&&
     <section className="mt-bus-hubs" aria-label="Top Bus Routes">
       <h2>Top Bus Routes</h2>
-      <div>{starts.slice(0,9).map((origin,i)=>{
+      <div>{starts.slice(0,9).map(origin=>{
         const destinations=Array.from(new Set(routes.filter(route=>route.origin===origin).map(route=>route.destination)));
-        const scene=["adventure","family","buses","beach","agra","heritage","hotel","pilgrimage","honeymoon"][i];
+        const scene=journeyPhoto(origin);
         return <Link href={"/bus?from="+encodeURIComponent(origin)} key={origin}>
-          <img src={"/images/trips/"+scene+".webp"} width="64" height="64" loading="lazy" alt=""/>
+          <img src={scene} width="64" height="64" loading="lazy" alt=""/>
           <span><b>{origin}</b><small>To: {destinations.slice(0,5).join(", ")}</small></span>
         </Link>;
       })}</div>
@@ -98,50 +93,39 @@ export function BusSearch({initial,examples,routes=[]}:{initial:Values;examples:
   </>;
 }
 
-import HolidayPortrait from "./HolidayPortrait";
+import "./holiday-list.css";
 import {ArrowUpRight as HolidayArrow} from "lucide-react";
 type Theme={id:string;title:string;href:string;packagesCount:number};
 export function HolidaySearch({initial,examples,choices}:{initial:Values;examples:string[];choices:Theme[]}) {
   const selected=choices.find(c=>c.id===initial.theme);
   const name=initial.destination||selected?.title||initial.theme;
-  const chips=<nav className="hl-chips" aria-label="Holiday themes">
-    {choices.map(c=><Link href={c.href} key={c.id} aria-current={selected?.id===c.id?"page":undefined}>{!name&&<img src={tripPhoto(c.id)} alt=""/>}{c.title}</Link>)}
-  </nav>;
-  if(name)return <section className="hl-banner" style={{backgroundImage:'linear-gradient(90deg,#130d08c9,#130d0860),url('+tripPhoto(selected?.id||name)+')'}}>
-    <div>
-      <nav aria-label="Breadcrumb"><Link href="/">Home</Link> › <Link href="/holidays">Holidays</Link> › <span>{name}</span></nav>
-      <h1>{name}{initial.destination?" Holiday Packages":""}</h1>
-      <p>{initial.destination?"Compare itineraries, trip lengths and listed prices.":"Explore destinations and see what’s included in each trip."}</p>
-      {chips}
-    </div>
-  </section>;
+  const preferences=journeyParams(initial);
+  const party=Number(preferences.adults||0);
+  const children=Number(preferences.children||0);
+  const context=[preferences.departure, preferences.flex&&"±"+preferences.flex+" days", preferences.return && "to "+preferences.return,
+    party && party+(party===1?" adult":" adults"), children && children+(children===1?" child":" children")].filter(Boolean).join(" · ");
   return <>
-    <section className="hl-intro">
-      <div>
-        <div className="hl-search">
-          <strong>Holiday packages</strong>
-          <h1>Plan your next <em>getaway</em></h1>
-          <p>Explore holiday packages across India and abroad, from beach breaks to mountain trails.</p>
-          <form method="get" action="/holidays">
-            <Search size={16} aria-hidden="true"/>
-            <input autoComplete="off" name="destination" list="holiday-ideas" aria-label="Destination or name" placeholder="Where do you want to go?" defaultValue={initial.destination} maxLength={120}/>
-            <datalist id="holiday-ideas">{examples.map(place=><option key={place} value={place}/>)}</datalist>
-            <button aria-label="Search packages" type="submit">Search</button>
-          </form>
-          <small>Browse by theme</small>
-          {chips}
-        </div>
-        <HolidayPortrait choices={choices}/>
-      </div>
-    </section>
-    {choices.length>0&&<section aria-label="Holiday Category" className="hl-category">
-      <h2>Holiday Category</h2>
-      <p>Choose a theme to explore the trips that fit your plans</p>
-      <div>{choices.map(c=><Link href={c.href} key={c.id}>
-        <img loading="lazy" src={tripPhoto(c.id)} alt=""/>
-        {c.packagesCount>0&&<b>{c.packagesCount} {c.packagesCount===1?"Trip":"Trips"}</b>}
-        <span>{c.title}</span><i><HolidayArrow aria-hidden="true" size={16}/></i>
-      </Link>)}</div>
+    <JourneyIntro section="Destinations" scene={selected?.id||name||"munnar"}
+      primary={name||"Find your"} secondary={name?undefined:"next getaway"}
+      deck={name?"Compare itineraries, trip lengths and listed prices.":"From the coast of Goa to the high passes of Himachal, find a trip that fits your pace."}>
+      <form className="j-lookup" method="get" action="/holidays">
+        <Search size={19} aria-hidden="true"/>
+        <input autoComplete="off" name="destination" list="holiday-ideas" aria-label="Destination or name"
+          placeholder="Where do you want to go?" defaultValue={initial.destination} maxLength={120}/>
+        <datalist id="holiday-ideas">{examples.map(place=><option key={place} value={place}/>)}</datalist>
+        {Object.entries(preferences).map(([key,value])=><input key={key} type="hidden" name={key} value={value}/>)}
+        <button aria-label="Search packages" type="submit">Search <HolidayArrow size={16}/></button>
+      </form>
+      {context&&<small>{context}</small>}
+    </JourneyIntro>
+    {choices.length>0&&<section aria-label="Holiday Category" className="j-themes">
+      <h2>Travel your way</h2>
+      <nav aria-label="Holiday themes">
+        <Link href={withPreferences("/holidays",preferences)} aria-current={!name?"page":undefined}>All trips</Link>
+        {choices.map(c=><Link href={withPreferences(c.href,preferences)} key={c.id} aria-current={selected?.id===c.id?"page":undefined}>
+          {c.title}{c.packagesCount>0&&<small>{c.packagesCount}</small>}
+        </Link>)}
+      </nav>
     </section>}
   </>;
 }

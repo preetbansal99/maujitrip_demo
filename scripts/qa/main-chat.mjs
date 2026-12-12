@@ -218,6 +218,53 @@ test("C02: explicitly leaving Delhi never fabricates a trip to Delhi or loses th
   noEgress();
 });
 
+test("Open-budget planning stays local; only a later advice request can reach the free provider", async () => {
+  const session = freshSession();
+  for (const text of ["i wanna to bali buddy", "can we do 15 days", "3 Adults (Friends)"]) {
+    const reply = await send(session, text);
+    assert.ok(!reply.packages?.length, "A fixed package was offered during intake");
+  }
+  for (const text of ["no limit, plan my days", "Plan my days"]) {
+    const itinerary = await send(session, text);
+    assert.match(itinerary.content, /15 days in Bali for 3 travellers/i);
+    assert.match(itinerary.content, /Day 15\b/);
+    assert.doesNotMatch(itinerary.content, /₹|what is your total budget/i);
+    assert.equal(itinerary.liveAi.status, "local");
+  }
+  const outings = await send(session, "Things to do");
+  assert.match(outings.content, /Bali/i);
+  assert.doesNotMatch(outings.content, /₹|no optional activities/i);
+  noEgress();
+  // A provider cannot see (or override) budget state; even valid-looking
+  // advice that asks for money details is replaced with local packing tips.
+  upstream = () => advice("What is your total budget?");
+  const packing = await send(session, "What should I pack?");
+  assert.equal(packing.liveAi.status, "unavailable");
+  assert.match(packing.content, /pack/i);
+  assert.doesNotMatch(packing.content, /budget/i);
+  assert.equal(session.plannerState.budgetFlexible, true);
+  assert.equal(session.plannerState.currentSlot, "done");
+  assert.equal(calls.length, 1);
+  const outbound = JSON.parse(JSON.parse(calls[0].init.body).messages[1].content);
+  assert.deepEqual(Object.keys(outbound).sort(), ["destination", "topic"]);
+  assert.equal(outbound.destination, "Bali");
+  assert.doesNotMatch(outbound.topic, /15|friends|budget|limit/i);
+});
+
+test("A custom open trip is not discarded by a generic package lookup", async () => {
+  const session = freshSession();
+  const reply = await send(session, "Can we do a 15 day package in Bali for 3 friends with no spending limit?");
+  assert.equal(session.plannerState.budgetFlexible, true);
+  assert.equal(session.plannerState.days, 15);
+  assert.match(reply.content, /Day 15\b/);
+  assert.doesNotMatch(reply.content, /₹/);
+  assert.ok(!reply.packages?.length);
+  const named = await send(session, "What's included in Goa Family Getaway?");
+  assert.ok(named.sources?.some(s => s.href === "/holidays/goa-family-getaway"));
+  assert.equal(session.plannerState.destination, "Bali", "A factual lookup should not reset a trip");
+  noEgress();
+});
+
 test("C03: restored account histories are scoped and untrusted source links are discarded", () => {
   const a = chatStorageKeys("alice");
   const b = chatStorageKeys("bob");

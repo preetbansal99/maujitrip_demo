@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "@/components/PageLink";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
@@ -21,10 +22,14 @@ export default async function SavedTrip({ params }: { params: Promise<{ id: stri
     <div className="mauji-planner min-h-screen flex flex-col">
       <Header />
       <main className="planner-record flex-1">
-        <Link className="planner-action" href="/planner/saved">← My saved trips</Link>
+        <Link className="planner-action" href="/planner/saved"><ArrowLeft size={16} aria-hidden="true" /> My saved trips</Link>
         <h1>{plan.title}</h1>
         <p>{plan.destination} · {plan.days} days / {plan.nights} nights · {plan.pax} {plan.pax === 1 ? "traveller" : "travellers"}</p>
-        <p className="mt-3"><strong>{inr(plan.estimatedTotalInr)}</strong> estimated group total · Budget {inr(plan.budgetInr)}</p>
+        <dl className="planner-facts">
+          <div><dt>Estimated group total</dt><dd>{inr(plan.estimatedTotalInr)}</dd></div>
+          <div><dt>Per person</dt><dd>{inr(plan.perPersonInr)}</dd></div>
+          <div><dt>Your budget</dt><dd>{inr(plan.budgetInr)}</dd></div>
+        </dl>
         <p className="planner-disclaimer">
           Saved on <time dateTime={saved.createdAt}>{saved.createdAt.slice(0, 10)}</time>. This is a sample itinerary, not a confirmed price or booking.
         </p>

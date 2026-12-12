@@ -10,7 +10,7 @@ function renderInlineTokens(line: string): React.ReactNode[] {
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={idx} className="font-semibold text-[#17322c]">
+        <strong key={idx} className="font-semibold text-[color:var(--plan-ink)]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -21,7 +21,7 @@ function renderInlineTokens(line: string): React.ReactNode[] {
         <Link
           key={idx}
           href={linkMatch[2]}
-          className="font-semibold text-[#a64226] underline underline-offset-2 hover:text-[#17322c]"
+          className="font-semibold text-[color:var(--plan-ink)] underline underline-offset-2 hover:underline"
         >
           {linkMatch[1]}
         </Link>
@@ -53,7 +53,7 @@ function renderTableBlock(lines: string[], key: string): React.ReactNode {
         <thead>
           <tr>
             {heads.map((h, i) => (
-              <th key={i} className="bg-[#17322c]/[.07] px-3 py-2 font-bold text-[#17322c]">
+              <th key={i} className="bg-[var(--plan-ink)]/[.07] px-3 py-2 font-bold text-[color:var(--plan-ink)]">
                 {renderInlineTokens(h)}
               </th>
             ))}
@@ -61,9 +61,9 @@ function renderTableBlock(lines: string[], key: string): React.ReactNode {
         </thead>
         <tbody>
           {rows.map((row, r) => (
-            <tr key={r} className={r % 2 === 1 ? "bg-[#efeee7]/60" : undefined}>
+            <tr key={r} className={r % 2 === 1 ? "bg-[var(--plan-paper)]/60" : undefined}>
               {row.map((cell, c) => (
-                <td key={c} className="px-3 py-2 align-top text-[#1f2937]">
+                <td key={c} className="px-3 py-2 align-top text-[color:var(--plan-ink)]">
                   {renderInlineTokens(cell)}
                 </td>
               ))}
@@ -107,7 +107,7 @@ function renderFormattedText(text: string): React.ReactNode {
     const headingMatch = /^#{1,3}\s+(.*)$/.exec(lines[0].trim());
     if (headingMatch && lines.length === 1) {
       return (
-        <p key={pIdx} className="my-2 text-base font-bold leading-relaxed text-[#17322c]">
+        <p key={pIdx} className="my-2 text-base font-bold leading-relaxed text-[color:var(--plan-ink)]">
           {renderInlineTokens(headingMatch[1])}
         </p>
       );
@@ -170,22 +170,22 @@ export function TripReply({ msg, onSend, loading, planToPrompt }: {
       {msg.feasibility && !msg.feasibility.feasible && (
         <div className="planner-budget mt-3">
           <div className="flex items-start gap-2.5">
-            <AlertTriangle size={20} className="text-[#a64226] shrink-0 mt-0.5" />
+            <AlertTriangle size={20} className="text-[color:var(--plan-ink)] shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <p className="font-display text-base font-bold text-[#a64226]">
+              <p className="font-display text-base font-bold text-[color:var(--plan-ink)]">
                 {msg.feasibility.minRequiredInr > 0 ? "Over your budget" : "No matching sample trip"}
               </p>
-              {msg.content !== msg.feasibility.reason && <p className="mt-1 text-[15px] text-[#1f2937]">{msg.feasibility.reason}</p>}
-              {msg.feasibility.minRequiredInr > 0 && <div className="mt-2.5 flex flex-wrap items-center gap-4 rounded-xl bg-[#efeee7] p-3 text-sm">
+              {msg.content !== msg.feasibility.reason && <p className="mt-1 text-[15px] text-[color:var(--plan-ink)]">{msg.feasibility.reason}</p>}
+              {msg.feasibility.minRequiredInr > 0 && <div className="mt-2.5 flex flex-wrap items-center gap-4 rounded-xl bg-[var(--plan-paper)] p-3 text-sm">
                 <div>
-                  <span className="block text-[#4b5563]">Your budget</span>
-                  <strong className="text-base tabular-nums text-[#a64226]">
+                  <span className="block text-[color:var(--plan-muted)]">Your budget</span>
+                  <strong className="text-base tabular-nums text-[color:var(--plan-ink)]">
                     {inr(msg.feasibility.budgetInr)}
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[#4b5563]">Minimum required</span>
-                  <strong className="text-base tabular-nums text-[#17322c]">
+                  <span className="block text-[color:var(--plan-muted)]">Minimum required</span>
+                  <strong className="text-base tabular-nums text-[color:var(--plan-ink)]">
                     {inr(msg.feasibility.minRequiredInr)}
                   </strong>
                 </div>
@@ -196,7 +196,7 @@ export function TripReply({ msg, onSend, loading, planToPrompt }: {
                       `Plan ${msg.feasibility!.days} days in ${msg.feasibility!.destination} for ${msg.feasibility!.pax} people with budget ${inr(msg.feasibility!.minRequiredInr)}`
                     )
                   }
-                  className="rounded-xl bg-[#a64226] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#17322c] cursor-pointer"
+                  className="rounded-full bg-[var(--plan-ink)] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#364245] cursor-pointer"
                 >
                   Set budget to {inr(msg.feasibility.minRequiredInr)}
                 </button>
@@ -208,37 +208,37 @@ export function TripReply({ msg, onSend, loading, planToPrompt }: {
 
       {msg.plan && (
         <div className="planner-sheet mt-2.5 bg-white p-4">
-          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#a64226]">
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--plan-ink)]">
             <CheckCircle2 size={15} />
             Demo itinerary · not a booking
           </span>
           <div className="mt-1 flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="font-display text-lg font-bold leading-snug text-[#17322c]">
+              <h3 className="font-display text-lg font-bold leading-snug text-[color:var(--plan-ink)]">
                 {msg.plan.title}
               </h3>
-              <p className="text-sm text-[#4b5563] mt-0.5">
+              <p className="text-sm text-[color:var(--plan-muted)] mt-0.5">
                 {msg.plan.days} Days / {msg.plan.nights} Nights · {msg.plan.pax}{" "}
                 {msg.plan.pax === 1 ? "Traveller" : "Travellers"} ({msg.plan.travelStyle})
               </p>
             </div>
             <div className="sm:text-right shrink-0">
-              <span className="block text-[13px] text-[#4b5563]">Est. total</span>
-              <strong className="font-display text-lg font-extrabold tabular-nums text-[#17322c]">
+              <span className="block text-[13px] text-[color:var(--plan-muted)]">Est. total</span>
+              <strong className="font-display text-lg font-semibold tabular-nums text-[color:var(--plan-ink)]">
                 {inr(msg.plan.estimatedTotalInr)}
               </strong>
-              <span className="block text-[13px] font-semibold tabular-nums text-[#a64226]">
+              <span className="block text-[13px] font-semibold tabular-nums text-[color:var(--plan-ink)]">
                 {inr(msg.plan.perPersonInr)}/person
               </span>
             </div>
           </div>
-          <div className="mt-2.5 rounded-xl bg-[#efeee7] p-3 space-y-1 text-sm">
+          <div className="mt-2.5 rounded-xl bg-[var(--plan-paper)] p-3 space-y-1 text-sm">
             <p>
-              <strong className="text-[#17322c]">Stay:</strong> {msg.plan.hotelName}
+              <strong className="text-[color:var(--plan-ink)]">Stay:</strong> {msg.plan.hotelName}
               {msg.plan.hotelPricePerNight>0 && " (" + inr(msg.plan.hotelPricePerNight) + "/night)"}
             </p>
             <p>
-              <strong className="text-[#17322c]">Transfers:</strong>{" "}
+              <strong className="text-[color:var(--plan-ink)]">Transfers:</strong>{" "}
               {msg.plan.transportSummary}
             </p>
           </div>
@@ -246,14 +246,14 @@ export function TripReply({ msg, onSend, loading, planToPrompt }: {
             {msg.plan.daysList.map((day) => (
               <li key={day.day} className="py-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-[#17322c]">
+                  <span className="text-sm font-bold text-[color:var(--plan-ink)]">
                     Day {day.day}: {day.title}
                   </span>
-                  <span className="text-[13px] font-semibold text-[#a64226]">
+                  <span className="text-[13px] font-semibold text-[color:var(--plan-ink)]">
                     {day.stayCity}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-[#1f2937] leading-relaxed">
+                <p className="mt-1 text-sm text-[color:var(--plan-ink)] leading-relaxed">
                   {day.summary}
                 </p>
               </li>
@@ -264,13 +264,13 @@ export function TripReply({ msg, onSend, loading, planToPrompt }: {
             <div className="mt-3 flex flex-wrap gap-2">
               <Link
                 href={`/holidays?destination=${encodeURIComponent(msg.plan.destination)}`}
-                className="flex-1 text-center rounded-xl bg-[#a64226] px-4 py-2.5 text-[15px] font-bold text-white hover:bg-[#17322c] transition-colors"
+                className="flex-1 text-center rounded-full bg-[var(--plan-ink)] px-4 py-2.5 text-[15px] font-bold text-white hover:bg-[#364245] transition-colors"
               >
                 See published packages
               </Link>
               <Link
                 href="/flights"
-                className="rounded-xl bg-[#efeee7] px-4 py-2.5 text-[15px] font-bold text-[#17322c] hover:bg-[#17322c] hover:text-white transition-colors"
+                className="rounded-xl bg-[var(--plan-paper)] px-4 py-2.5 text-[15px] font-bold text-[color:var(--plan-ink)] hover:bg-[#364245] hover:text-white transition-colors"
               >
                 Browse flight routes
               </Link>
@@ -290,23 +290,23 @@ export function TripReply({ msg, onSend, loading, planToPrompt }: {
                 <Link
                   href={`/holidays?destination=${encodeURIComponent(pkg.destination)}`}
                   title={`Browse published packages in ${pkg.destination}`}
-                  className="font-display text-[15px] font-bold text-[#17322c] hover:text-[#a64226]"
+                  className="font-display text-[15px] font-bold text-[color:var(--plan-ink)] hover:underline"
                 >
                   {pkg.title}
                 </Link>
-                <p className="text-[13px] text-[#4b5563]">
+                <p className="text-[13px] text-[color:var(--plan-muted)]">
                   {pkg.destination} · {pkg.durationDays}D/{pkg.durationNights}N ·{" "}
                   {pkg.hotelIncluded}
                 </p>
               </div>
               <div className="flex items-center gap-2.5 shrink-0">
-                <span className="font-display text-[15px] font-extrabold tabular-nums text-[#a64226]">
+                <span className="font-display text-[15px] font-semibold tabular-nums text-[color:var(--plan-ink)]">
                   {inr(pkg.pricePerPerson)}/pp
                 </span>
                 <button
                   type="button" disabled={loading}
                   onClick={() => onSend(planToPrompt(pkg))}
-                  className="rounded-xl bg-[#17322c] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[#a64226] cursor-pointer"
+                  className="rounded-full bg-[var(--plan-ink)] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[#364245] cursor-pointer"
                 >
                   Plan it
                 </button>
@@ -318,17 +318,17 @@ export function TripReply({ msg, onSend, loading, planToPrompt }: {
 
       {msg.hotels && msg.hotels.length > 0 && (
         <div className="mt-3">
-          <p className="text-sm font-bold text-[#17322c]">Sample stays for this trip</p>
+          <p className="text-sm font-bold text-[color:var(--plan-ink)]">Sample stays for this trip</p>
           <div className="mt-2 space-y-2">
             {msg.hotels.slice(0, 3).map((h) => (
               <div key={h.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d9d9ce] py-2">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#17322c]">{h.name}</p>
-                  <p className="text-[13px] text-[#4b5563]">
+                  <p className="text-sm font-bold text-[color:var(--plan-ink)]">{h.name}</p>
+                  <p className="text-[13px] text-[color:var(--plan-muted)]">
                     {h.city} · {h.stars}-Star · {h.mealPlan}
                   </p>
                 </div>
-                <span className="shrink-0 text-sm font-bold tabular-nums text-[#a64226]">
+                <span className="shrink-0 text-sm font-bold tabular-nums text-[color:var(--plan-ink)]">
                   {inr(h.pricePerNight)}/night
                 </span>
               </div>

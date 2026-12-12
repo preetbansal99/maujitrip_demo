@@ -19,7 +19,7 @@ export default async function RoutePage({params,searchParams}:{params:Promise<{s
   const match=data.flights.find(f=>f.fromCode===from&&f.toCode===to);
   return <div className="flight-landing">
     <Header/>
-    <main>
+    <main className="journeys">
       <Hero key={slug} home={false} initial={{from,to}} flights={data.flights}/>
       <section className="flight-corridor mt-width">
         <h2>Bangalore to {destination} Flights</h2>

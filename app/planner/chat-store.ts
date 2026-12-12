@@ -47,6 +47,16 @@ export function chatStorageKeys(scope?: string) {
   return { chatKey: CHAT_KEY + suffix, activeKey: ACTIVE_KEY + suffix };
 }
 
+// Deep links supply a recognized place only, never a model prompt or a chat turn.
+export function catalogueDraft(search: string): string {
+  const params = new URLSearchParams(search);
+  const values = params.getAll("destination");
+  if (values.length !== 1 || values[0].length > 40) return "";
+  const city = values[0].trim().toLowerCase();
+  const place = ["Delhi", ...INTERVIEW_CHIPS.destination].find(name => name.toLowerCase() === city);
+  return place ? `Plan a trip to ${place}` : "";
+}
+
 function validPlace(value: unknown): string | undefined {
   return typeof value === "string" && canonicalIdeasDestination(value) === value ? value : undefined;
 }
@@ -69,6 +79,10 @@ function context(value: unknown): Context {
     days: amount(state.days, 2, 21),
     pax: amount(state.pax, 1, 20),
     budgetInr: amount(state.budgetInr, 1, 100000000),
+    // A missing number alone means "not answered", including in old chats.
+    // Carry an explicit choice through Send, Regenerate and notebook restore.
+    budgetFlexible: state.budgetFlexible === true && state.budgetInr == null && state.perPersonInr == null
+      ? true : undefined,
     travelStyle: word(state.travelStyle),
     fromCity: word(state.fromCity) || defaults.fromCity,
     awaitingOrigin: state.awaitingOrigin === true,
@@ -168,10 +182,15 @@ export function readNotebook(scope?: string): Notebook {
         // safe hint, not any quote, account field or previous AI preference.
         if (!plannerState.destination && !plannerState.pendingPlace && !plannerState.ideaDestination &&
             messages.at(-1)?.ideaDestination === "Delhi") plannerState.ideaDestination = "Delhi";
+        const chips = validChips(s.chips);
+        // Upgrade the old amount-only prompt without replaying a stored turn
+        // or replacing unrelated suggestions (e.g. packing or hotel questions).
+        const oldBudgetChoices = plannerState.currentSlot === "budgetInr" && chips.length > 0 &&
+          chips.every(chip => /^₹[\d,]+$/.test(chip));
         sessions.push({
           id: s.id,
           title: sensitiveTripText(s.title) ? "Trip chat" : s.title,
-          messages, plannerState, chips: validChips(s.chips),
+          messages, plannerState, chips: oldBudgetChoices ? INTERVIEW_CHIPS.budgetInr : chips,
         });
         if (sessions.length >= HISTORY_LIMIT + (sessions[0].messages.length === 1 ? 1 : 0)) break;
       }

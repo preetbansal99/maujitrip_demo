@@ -2,6 +2,7 @@ import Results from "./Results";
 import {readHomeCatalog,readInfo,type Params} from "@/lib/server/catalog";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import {journeyPhoto} from "@/components/journeyData";
 import Hero from "@/components/Hero";
 import TopRoutes from "@/components/TopRoutes";
 import Link from "@/components/PageLink";
@@ -25,19 +26,19 @@ export default async function Page({searchParams}:{searchParams:Promise<Params>}
   const stamp=faqs[0]?.capturedAt??data.featured[0]?.capturedAt;
   return <div className="flight-landing">
     <Header/>
-    <main>
+    <main className="journeys">
       <Hero home={false} flights={data.flights}/>
       <TopRoutes flights={data.flights}/>
       <section className="flight-more mt-width" aria-label="Flight planning">
         <h2>Find <span>flight routes</span> for your next trip.</h2>
         <div className="flight-inspiration">
-          {routes.map((r,i)=><Link key={r.id} href={"/flights?"+new URLSearchParams({from:r.fromCode||r.origin,to:r.toCode||r.destination})}>
-            <img loading="lazy" alt="" src={"/images/trips/"+(["beach","agra","heritage","family"][i])+".webp"}/>
+          {routes.map(r=><Link key={r.id} href={"/flights?"+new URLSearchParams({from:r.fromCode||r.origin,to:r.toCode||r.destination})}>
+            <img loading="lazy" alt="" src={journeyPhoto(r.destination)}/>
             <span>{r.title} <ArrowUpRight size={18}/></span>
           </Link>)}
         </div>
         <div className="flight-counts">
-          <img loading="lazy" alt="" src="/images/trips/flight-cover.webp"/>
+          <img loading="lazy" alt="" src="/images/journeys/flight.webp"/>
           <div><b>{data.flights.length}</b>Published routes</div>
           <div><b>{cities.size}</b>Destinations</div>
           <div><b>{new Set(data.flights.map(f=>f.origin)).size}</b>Departure cities</div>

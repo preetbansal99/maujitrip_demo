@@ -5,6 +5,8 @@ import {
   type FeasibilityResult,
   type DayPlanItem,
 } from "@/data/inventory";
+import { isFlexibleBudget } from "./budget";
+import { buildOpenItinerary } from "./open-itinerary";
 
 export type PlannerPhase = "interview" | "guiding";
 
@@ -43,6 +45,9 @@ export interface PlannerState {
   pax: number | null;
   travelStyle: string | null;
   budgetInr: number | null;
+  // Missing/false with a null amount means unanswered. True means the
+  // traveller explicitly wants an unpriced itinerary, not a quote.
+  budgetFlexible?: boolean;
   fromCity: string;
   plan: TripPlan | null;
   feasibility: FeasibilityResult | null;
@@ -83,6 +88,7 @@ export const INTERVIEW_CHIPS: Record<Exclude<InterviewSlot, "done">, string[]> =
     "6 Adults (Group)",
   ],
   budgetInr: [
+    "No budget cap",
     "₹20,000",
     "₹35,000",
     "₹50,000",
@@ -101,6 +107,7 @@ export function initialPlannerState(): PlannerState {
     pax: null,
     travelStyle: null,
     budgetInr: null,
+    budgetFlexible: false,
     fromCity: "Delhi",
     plan: null,
     feasibility: null,
@@ -339,13 +346,25 @@ export function step(prevState: PlannerState, rawInput: string): PlannerStepResu
     return {
       state: nextState,
       handoffToAgent: false,
-      reply: `Noted: ${parsedPax.pax} ${parsedPax.pax === 1 ? "traveller" : "travellers"} (${parsedPax.style}). What is your total budget in INR for all ${parsedPax.pax} ${parsedPax.pax === 1 ? "traveller" : "travellers"}?`,
+      reply: "Do you have a total budget in INR, or should I plan without a cap?",
       chips: INTERVIEW_CHIPS.budgetInr,
     };
   }
 
   if (prevState.currentSlot === "budgetInr") {
     const budgetInr = parseExactBudget(input);
+    const { destination, days, pax, travelStyle } = prevState;
+    if (destination && days && pax && isFlexibleBudget(input, true) && !/[₹\d]/.test(input)) {
+      const state: PlannerState = {
+        ...prevState, budgetFlexible: true, budgetInr: null,
+        phase: "guiding", currentSlot: "done", plan: null, feasibility: null,
+      };
+      return {
+        state, handoffToAgent: false, plan: null, feasibility: null,
+        reply: buildOpenItinerary({ destination, days, pax, travelStyle }),
+        chips: ["Compare hotels", "What should I pack?"],
+      };
+    }
     if (!budgetInr || !prevState.destination || !prevState.days || !prevState.pax) {
       return {
         state: { ...prevState, phase: "guiding" },
@@ -365,6 +384,7 @@ export function step(prevState: PlannerState, rawInput: string): PlannerStepResu
     const nextState: PlannerState = {
       ...prevState,
       budgetInr,
+      budgetFlexible: false,
       currentSlot: "done",
       phase: "guiding",
       plan,

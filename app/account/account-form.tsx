@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import Link from "@/components/PageLink";
 
 type Result = {username?: string | null; error?: string};
@@ -43,50 +44,47 @@ export default function AccountForm() {
       if (!response.ok) {setError(result.error || "Could not complete this request.");return;}
       form?.reset();
       setUsername(result.username ?? null);
+      if (action === "logout") setMode("login");
     } catch {setError("Couldn’t reach MaujiTrip. Try again.");}
     finally {setBusy(false);}
   }
 
-  const title = !ready ? "Your demo account" : username ? `You’re signed in as ${username}` : mode === "signup" ? "Create a demo account" : "Log in to MaujiTrip";
-  const field="w-full rounded-lg border border-[#91a39a] bg-white p-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a63c26]";
-  const primary="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#123a35] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#245448] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2";
+  const creating = mode === "signup";
+  const title = !ready ? "Your account" : username ? "Your trips" : creating ? "Create an account" : "Welcome back";
   return (
-    <section className="rounded-2xl border border-[#dedfd5] bg-[#fffdfa] p-5 text-[#133b37] sm:p-9" aria-labelledby="account-title">
-      <p className="text-xs font-semibold uppercase tracking-[.15em] text-[#52645d]">MaujiTrip demo</p>
-      <h1 id="account-title" className="mt-3 break-words font-serif text-4xl tracking-tight">{title}</h1>
-      {!ready ? <p className="mt-4" role="status">Checking your account…</p> : username ? (
+    <section className="voy-account-form" aria-labelledby="account-title">
+      <h1 id="account-title">{title}</h1>
+      {!ready ? <p role="status">Checking your account…</p> : username ? (
         <>
-          <p className="mt-3 text-[#465950]">Trips and preferences you save while signed in belong to this demo account.</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a href="/planner" className={primary}>Open planner</a>
-            <a href="/planner/saved" className="inline-flex min-h-11 items-center px-2 underline">Saved trips</a>
-            <button type="button" className="inline-flex min-h-11 items-center px-2 underline disabled:opacity-50" disabled={busy} onClick={()=>void handle("logout")}>{busy?"Signing out…":"Sign out"}</button>
+          <p role="status">Signed in as <strong>{username}</strong>. Your saved trips are private to this account.</p>
+          <div className="voy-account-links">
+            <Link href="/planner/saved" className="voy-account-primary">Saved trips <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/planner">Open planner</Link>
+            <button type="button" disabled={busy} onClick={()=>void handle("logout")}>{busy?"Signing out…":"Sign out"}</button>
           </div>
         </>
       ) : (
         <>
-          <p className="mt-3 text-[#465950]">Save demo itineraries and reopen them later. Use a password you don’t use elsewhere.</p>
-          <div className="mt-6 flex gap-3" aria-label="Account options">
-            <button type="button" onClick={()=>{setError("");setMode("login");}} aria-pressed={mode==="login"} disabled={busy} className="min-h-11 rounded-lg border border-[#dedfd5] px-4 text-sm font-semibold aria-pressed:bg-[#e3ebe1]">Log in</button>
-            <button type="button" onClick={()=>{setError("");setMode("signup");}} aria-pressed={mode==="signup"} disabled={busy} className="min-h-11 rounded-lg border border-[#dedfd5] px-4 text-sm font-semibold aria-pressed:bg-[#e3ebe1]">Sign up</button>
+          <p>Save itineraries and travel preferences. This is a demo, so use a unique password.</p>
+          <div className="voy-account-modes" role="group" aria-label="Account options">
+            <button type="button" onClick={()=>{setError("");setMode("login");}} aria-pressed={!creating} disabled={busy}>Log in</button>
+            <button type="button" onClick={()=>{setError("");setMode("signup");}} aria-pressed={creating} disabled={busy}>Sign up</button>
           </div>
-          <form key={mode} className="mt-5 space-y-4" onSubmit={event=>{event.preventDefault();void handle(mode,event.currentTarget);}}>
-            <div>
-              <label className="mb-1 block font-semibold" htmlFor="username">Username</label>
-              <input id="username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required minLength={3} maxLength={24} pattern={"[a-zA-Z0-9][a-zA-Z0-9_.\\-]{2,23}"} className={field}/>
-              <p className="mt-1 text-sm text-[#52645d]">3–24 characters: letters, numbers, dots, hyphens or underscores.</p>
-            </div>
-            <div>
-              <label className="mb-1 block font-semibold" htmlFor="password">Password</label>
-              <input id="password" name="password" type="password" autoComplete={mode==="signup"?"new-password":"current-password"} required minLength={8} maxLength={128} className={field}/>
-              <p className="mt-1 text-sm text-[#52645d]">At least 8 characters.</p>
-            </div>
-            <button type="submit" className={primary} disabled={busy}>{busy?"Please wait…":mode==="signup"?"Create account":"Log in"}</button>
+          <form key={mode} onSubmit={event=>{event.preventDefault();void handle(mode,event.currentTarget);}}>
+            <label htmlFor="username">Username</label>
+            <input id="username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required minLength={3} maxLength={24} pattern={"[a-zA-Z0-9][a-zA-Z0-9_.\\-]{2,23}"} aria-describedby={creating ? "username-rules" : undefined} title="Start with a letter or number. Use 3–24 letters, numbers, dots, hyphens or underscores."/>
+            {creating && <small id="username-rules">Start with a letter or number. Use 3–24 letters, numbers, dots, hyphens or underscores.</small>}
+            <label htmlFor="password">Password</label>
+            <input id="password" name="password" type="password" autoComplete={creating?"new-password":"current-password"} required minLength={8} maxLength={128} aria-describedby={creating ? "password-rules" : undefined}/>
+            {creating && <small id="password-rules">8–128 characters.</small>}
+            <button type="submit" className="voy-account-primary" disabled={busy}>
+              {busy?"Please wait…":creating?"Create account":"Log in"} <ArrowRight size={18} aria-hidden="true" />
+            </button>
           </form>
-          <Link href="/planner" className="mt-5 inline-block text-sm underline">Use planner without an account</Link>
+          <Link href="/planner" className="voy-account-guest">Plan a trip without an account</Link>
         </>
       )}
-      {error&&<p role="alert" className="mt-4 rounded-lg border border-[#e4b5aa] bg-[#fff4f1] p-3 text-sm text-[#7c2f21]">{error}</p>}
+      {error && <p role="alert">{error}</p>}
     </section>
   );
 }

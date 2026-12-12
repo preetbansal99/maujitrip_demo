@@ -1,12 +1,10 @@
-# MaujiTrip demo · prod2
+# MaujiTrip Studio · prod3
 
-A separate, runnable snapshot of the travel demo, including the responsive planner, local conversation history, server-side trip estimates, demo accounts, saved itineraries and public travel catalogue. There is **no real booking, live inventory, payment or hosted LLM connection**. Estimates are examples, not quotes.
-
-**Branch scope:** this snapshot uses the app at `app/`, a Vinext build and a Cloudflare Worker. It replaces the earlier `src/app/` application and live-provider routes if merged. Review it as a full app replacement, not a small patch. The branch does not include any deployment, live account, secret or production database.
+This branch redesigns the existing MaujiTrip demo. It keeps the pinned travel catalogue and the trip planner, including itineraries without a budget cap. It does not connect to live inventory or support bookings and payments. Listed prices and itinerary estimates are not offers.
 
 ## Run locally
 
-Use Node.js 24 and npm. Start in a fresh checkout with the root of this branch as your working directory:
+Use Node.js 24 and npm from the root of this branch.
 
 ```sh
 npm run install:ci
@@ -15,44 +13,17 @@ node scripts/local-db.mjs
 npm start
 ```
 
-Open the local URL printed in your terminal. The database script runs the three schema migrations in order against **new local D1 state only** and records completion. It never sends data to a remote service. Skip it for a database you already initialized. Use a separate new checkout if the schema changes. Stop the server with Ctrl+C. For development with hot reload use `npm run dev` instead of `npm start`.
+Open the local URL printed in the terminal. The database helper runs the checked-in migrations on a fresh **local** D1 database. Do not point it at a remote or existing database. Use the trip planner without signing in, or make a throwaway demo account to test private saved trips. Do not reuse a personal password.
 
-- **/planner:** try “Plan 4 days in Goa for 2 adults from Mumbai under ₹45,000.” You can follow up to compare hotels. Previous chat threads use this browser's storage.
-- **/account:** use a unique throwaway username and password. A demo session allows private trip saves and preferences in the local database. No other accounts or saved trips are bundled.
-- **/planner/saved:** review the trips saved to that account.
-- **/holidays**, **/hotels**, **/bus**, **/flights:** explore sample trips and search. Public data is pinned, not real-time.
+Travel questions are supported locally by default. To enable eligible signed-in live tips on a separate hosted build, set `openrouter-api-key` in the Site's server runtime variables; only the free OpenRouter route is allowed. Do not commit any keys or copy records from another Site.
 
-## Reproduce and test
+## Verify
 
 ```sh
-node scripts/catalog/check-pin.mjs
-node scripts/catalog/test-import.mjs
-node --import tsx --test scripts/qa/chat-contract.mjs
-node scripts/qa/planner-chat.mjs
-node node_modules/typescript/bin/tsc --noEmit --incremental false
+./node_modules/.bin/tsc --noEmit
+node --import tsx --test scripts/qa/{main-chat,chat-contract,planner-chat,chat-evidence,live-ideas,live-ideas-quota,openrouter-free,planner-optional-budget}.mjs
 ```
 
-With a local server already running, test the route manifest using its actual URL:
+Try the Bali example in `/planner`: Bali, 15 days, three friends, no budget cap. Expect an unpriced, 15-day itinerary. See [redesign documentation](docs/redesign/) for reference findings and QA coverage.
 
-```sh
-node scripts/qa/premium-routes.mjs http://127.0.0.1:8787
-```
-
-See [planner checks](docs/research/planner-chat-qa.md) and [catalogue notes](docs/CATALOG.md) for the detailed test scope.
-
-## Source guide
-
-| Directory | Contents |
-| --- | --- |
-| `app/`, `components/`, `public/` | Pages, interactive controls, imagery and font licences |
-| `app/api/`, `lib/ai/`, `lib/planner/` | Travel APIs, chat turns, itinerary and budget logic |
-| `lib/server/` | Demo sessions, owner checks, saved-trip queries and public snapshots |
-| `db/`, `drizzle/` | Typed schema, SQL migrations and migration metadata |
-| `worker/`, `vite.config.ts` | Worker entry point and local D1 binding |
-| `scripts/catalog/`, `scripts/qa/` | Offline validation, catalogue export and tests |
-
-## Hosting boundary
-
-No API key is needed to run the demo. The included hosting manifest declares only a local `DB` binding. The generated Worker configuration uses a placeholder database ID. To deploy separately, provision your own D1 binding, apply migrations to it, and configure your own HTTPS domain and deployment controls. Never commit a real deployment manifest, .env, session cookie or database export.
-
-Demo account sessions work independently of any platform login. By default this build ignores platform identity headers for saved-trip ownership; never trust identity headers from clients. Only behind a trusted gateway that strips and injects those headers may an operator opt in with `TRUST_SITES_GATEWAY=1`. Do not use real traveller or payment information here. Catalogue references, trademarks, photos, and third-party dependencies remain subject to their respective licences.
+The personal preview’s hosting configuration and records are not included in the public branch. A new Sites deployment needs its own project ID and an independent D1 binding named `DB`.

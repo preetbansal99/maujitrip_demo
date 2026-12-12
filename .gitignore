@@ -44,11 +44,5 @@ yarn-error.log*
 # OS metadata
 .DS_Store
 
-# Local-only exports and credentials
-*.db
-*.sqlite*
-*.key
-*.log
-*.bundle
-*.zip
-*.db-*
+# Private reference captures and recording analysis
+/.clone_cache/

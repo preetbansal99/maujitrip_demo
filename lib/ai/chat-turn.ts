@@ -1,10 +1,11 @@
 import {
-  demoActivities, demoFlights, demoPackages, flattenFlightSegments, resolveCanonicalDestination, resolveDepartureCity,
+  demoActivities, demoFlights, flattenFlightSegments, resolveCanonicalDestination, resolveDepartureCity,
   type FeasibilityResult, type HolidayPackage, type HotelItem,
 } from "@/data/inventory";
 import {
   buildRulePlan, initialPlannerState, INTERVIEW_CHIPS, type PlannerState, type TripPlan,
 } from "@/lib/planner/engine";
+import { buildOpenItinerary, listOpenOutings } from "@/lib/planner/open-itinerary";
 import { autoGroundTurn, extractParametersFromTurn } from "./tools";
 import { checkHardGuardrails } from "./system";
 import { canonicalIdeasDestination, type GuidanceContext } from "./idea-destination";
@@ -29,10 +30,11 @@ type Turn = {
 const rupees = (v: number) => "₹" + v.toLocaleString("en-IN");
 const styles = ["Solo", "Couple", "Family", "Friends", "Group", "Honeymoon", "Adventure"];
 const followUps = ["Compare hotels", "Show cheaper options", "What is included in this package?", "Break down the cost"];
+const openFollowUps = ["Compare hotels", "What should I pack?", "Things to do"];
 
 function setSlot(state: ChatState) {
   const slot = !state.destination ? "destination" : state.perPersonInr && !state.pax ? "pax" : !state.days ? "days"
-    : !state.pax ? "pax" : !state.budgetInr ? "budgetInr" : "done";
+    : !state.pax ? "pax" : state.budgetInr == null && !state.budgetFlexible ? "budgetInr" : "done";
   state.currentSlot = slot;
   state.phase = state.ideaDestination || state.awaitingOrigin || slot === "done" ? "guiding" : "interview";
   return state;
@@ -82,6 +84,13 @@ export function readTripContext(raw: unknown): ChatState | null {
     if (typeof input.perPersonInr !== "number" || !Number.isSafeInteger(input.perPersonInr)
       || input.perPersonInr < 1 || input.perPersonInr > 100000000 || state.budgetInr || state.pax) return null;
     state.perPersonInr = input.perPersonInr;
+  }
+  // Old notebooks omit the flag. Never accept an ambiguous state that
+  // silently disregards a numeric cap or treats "open" as a price.
+  if (input.budgetFlexible !== undefined && typeof input.budgetFlexible !== "boolean") return null;
+  if (input.budgetFlexible === true) {
+    if (state.budgetInr != null || state.perPersonInr != null) return null;
+    state.budgetFlexible = true;
   }
   if (typeof input.travelStyle === "string" && styles.includes(input.travelStyle)) state.travelStyle = input.travelStyle;
   state.awaitingOrigin = input.awaitingOrigin === true;
@@ -154,7 +163,7 @@ export function chatTurn(raw: string, state: ChatState): Turn {
   const originAnswer = !!(state.pendingPlace || state.ideaDestination) &&
     /^(?:(?:as |my |the )?(?:origin|departure(?: city)?|starting point)|(?:i['’]m )?leaving from there|from there)[. !]*$/i.test(text);
   const visiting = /^(?:(?:as |my |the )*(?:destination|visiting|visit)|(?:i['’]m )?going there)[. !]*$/i.test(text);
-  const direct = extractParametersFromTurn(text, { ...state, destination: null, budgetInr: null });
+  const direct = extractParametersFromTurn(text, { ...state, destination: null, budgetInr: null, budgetFlexible: false });
   if (direct.invalid) return { ...plain(state, direct.invalid), blocked: true };
   // A newly named but unknown target must not reuse the previous quote or
   // disclose the previous destination to an external provider.
@@ -198,22 +207,23 @@ export function chatTurn(raw: string, state: ChatState): Turn {
     }
     return { ...plain(next, "The demo doesn’t have a Delhi package estimate. I can still help plan your visit to Delhi. What would you like to know?", choices), ideaDestination: "Delhi" };
   }
-  if (requested && !direct.destination && !state.destination && !state.awaitingOrigin)
+  if (requested && !direct.budgetFlexible && !direct.destination && !state.destination && !state.awaitingOrigin)
     return plain({ ...state, pendingTopic: requested }, "Which destination is this for?", INTERVIEW_CHIPS.destination);
 
   if (direct.destination || originAnswer || state.awaitingOrigin) {
     state = { ...state, ideaDestination: undefined, pendingPlace: undefined, pendingTopic: undefined };
   }
-  // The older estimate helper defaults to two adults and four days. A budget
-  // typed early is not permission to assume either value. Hold a per-person
-  // amount separately until we know the party size.
+  // autoGroundTurn clears a waived total; also cancel any pending per-person
+  // amount here, before a later answer can multiply it by the party size.
+  if (direct.budgetFlexible && state.perPersonInr) state = { ...state, perPersonInr: undefined };
+  // Hold a per-person amount separately until we know the party size.
   const destination = direct.destination || state.destination;
   const perPerson = /\b(?:per\s+person|pp|prati\s+vyakti|each|per\s+head)\b/i.test(text);
   if (!direct.pax && perPerson && direct.budgetInr) {
     const single = extractParametersFromTurn(text, { ...state, pax: 1, budgetInr: null }).budgetInr;
     if (single) {
       const waiting = setSlot({ ...state, destination, days: direct.days, fromCity: direct.fromCity,
-        perPersonInr: single, budgetInr: null, plan: null, feasibility: null });
+        perPersonInr: single, budgetInr: null, budgetFlexible: false, plan: null, feasibility: null });
       return destination ? plain(waiting, "How many travellers should I count at " + rupees(single) + " each?", INTERVIEW_CHIPS.pax)
         : plain(waiting, "Which destination is this budget for?", INTERVIEW_CHIPS.destination);
     }
@@ -224,19 +234,15 @@ export function chatTurn(raw: string, state: ChatState): Turn {
       return { ...plain(state, "Enter a group budget up to ₹10,00,00,000."), blocked: true };
     state = { ...state, perPersonInr: undefined, budgetInr: total };
   }
-  const budget = direct.budgetInr ?? state.budgetInr;
-  if (destination && (budget || state.perPersonInr) && (!direct.days || !direct.pax) &&
-      !direct.askOrigin && !requested && !/\b(?:hotels?|stays?|flights?|airfare|activities|things to do)\b/i.test(text)) {
-    const waiting = setSlot({ ...state, destination, fromCity: direct.fromCity, awaitingOrigin: false,
-      days: direct.days, pax: direct.pax, budgetInr: budget, plan: null, feasibility: null });
-    return waiting.currentSlot === "days"
-      ? plain(waiting, "How many days would you like in " + destination + "?", INTERVIEW_CHIPS.days)
-      : plain(waiting, "How many travellers are going to " + destination + "?", INTERVIEW_CHIPS.pax);
-  }
   const g = autoGroundTurn(text, state);
   const next = setSlot(g.updatedState || { ...state });
   if (g.clarification) return plain(next, g.clarification, next.awaitingOrigin ? ["Delhi", "Mumbai", "Bengaluru"] : []);
-  if (requested && next.destination) return advice(next, next.destination, requested);
+  // A planning request with enough details deserves the actual itinerary,
+  // not generic pacing tips from a provider that cannot see the itinerary.
+  const planDays = /\b(?:plan|organise|organize|show) (?:my|our|the) days\b/i.test(text);
+  if (requested && next.destination && !direct.budgetFlexible &&
+      !(next.budgetFlexible && next.currentSlot === "done" && planDays))
+    return advice(next, next.destination, requested);
   const { plan, feasibility } = g;
   // State keeps the current estimate; an answer to a follow-up should not carry
   // a second copy of the itinerary card into the message list.
@@ -266,6 +272,11 @@ export function chatTurn(raw: string, state: ChatState): Turn {
     return plain(next, reply, plan ? followUps.slice(0, 2) : []);
   }
   if (next.destination && /\b(?:activities|things to do|what to do|excursions?)\b/i.test(text)) {
+    if (next.budgetFlexible) {
+      const outings = listOpenOutings(next.destination);
+      if (outings.length) return plain(next, "Ideas for " + next.destination + ":\n\n" +
+        outings.map(item => "- " + item).join("\n"), ["Show itinerary", "What should I pack?"]);
+    }
     const activities = demoActivities.filter(a => a.destination === next.destination).slice(0, 4);
     const reply = activities.length ? "Optional activities in " + next.destination + " (sample prices per person, not added to the estimate):\n" +
       activities.map(a => "- " + a.title + " in " + a.city + ": " + rupees(a.pricePerPerson)).join("\n")
@@ -300,15 +311,45 @@ export function chatTurn(raw: string, state: ChatState): Turn {
     ];
     return plain(next, lines.join("\n"), ["Show itinerary", "Show cheaper options"]);
   }
-  if (next.destination && !next.budgetInr) {
-    if (!next.days) {
-      const packages = demoPackages.filter(p => p.destination === next.destination).slice(0, 3);
-      return { ...plain(next, "How many days would you like in " + next.destination + "?", INTERVIEW_CHIPS.days),
-        matchedPackages: packages };
+  if (next.destination) {
+    // Only show fixed-duration offers when asked for one. Filter out the
+    // tool's cross-destination fallbacks and anything of a different length.
+    if (!feasibility && !direct.budgetFlexible && /\bpackages?\b/i.test(text)) {
+      const matches = g.matchedPackages.filter(p => p.destination === next.destination &&
+        (!next.days || p.durationDays === next.days)).slice(0, 3);
+      if (matches.length)
+        return { ...plain(next, "These are sample packages for " + next.destination + ", not live quotes."),
+          matchedPackages: matches };
     }
-    if (!next.pax) return plain(next, "How many travellers are going to " + next.destination + "?", INTERVIEW_CHIPS.pax);
-    return plain(next, "What is your total budget for " + next.pax + (next.pax === 1 ? " traveller" : " travellers")
-      + " in " + next.destination + "? Include transport and meals.", INTERVIEW_CHIPS.budgetInr);
+    if (next.currentSlot === "days")
+      return plain(next, "How many days would you like in " + next.destination + "?", INTERVIEW_CHIPS.days);
+    if (next.currentSlot === "pax")
+      return plain(next, "How many travellers are going to " + next.destination + "?", INTERVIEW_CHIPS.pax);
+    if (next.currentSlot === "budgetInr") {
+      const prompt = state.currentSlot === "budgetInr"
+        ? "You can skip the budget. Choose “No budget cap” for an itinerary, or type a total in rupees for a sample estimate."
+        : "For " + next.days + " days in " + next.destination + " with " + next.pax +
+          (next.pax === 1 ? " traveller" : " travellers") + ", do you have a total budget in mind, or should I plan without a cap?";
+      return plain(next, prompt, INTERVIEW_CHIPS.budgetInr);
+    }
+    if (next.budgetFlexible && next.days && next.pax) {
+      const { destination, days, pax, travelStyle } = next;
+      const unchanged = state.budgetFlexible && state.destination === destination && state.days === days &&
+        state.pax === pax && state.travelStyle === travelStyle && state.fromCity === next.fromCity;
+      if (unchanged && direct.budgetFlexible && !planDays && !/\bitinerary\b/i.test(text))
+        return plain(next, "Your " + days + "-day " + destination + " itinerary still has no budget cap.",
+          ["Show itinerary", ...openFollowUps]);
+      if (unchanged && /\b(?:includ(?:e|es|ed)|inclusions?|exclusions?)\b/i.test(text))
+        return plain(next, "This is a suggested route, not a package. Stays, transport, meals and tickets are not included or reserved.",
+          ["Show itinerary", "Compare hotels", "Questions to ask the operator"]);
+      if (unchanged && /\b(?:how much|costs?|estimate|prices?|breakdown|break down|cheaper)\b/i.test(text))
+        return plain(next, "This is an unpriced itinerary, not a package. I can show sample hotel and flight rates separately or you can set a total spending limit for an estimate.",
+          ["Compare hotels", "Check flight fares", "Show itinerary"]);
+      if (unchanged && !planDays && !/\b(?:itinerary|repeat|show (?:it|the plan)|day by day)\b/i.test(text))
+        return plain(next, "I can adjust your " + days + "-day " + destination + " plan. Tell me a new trip length or group size, or pick a follow-up.",
+          ["Show itinerary", ...openFollowUps]);
+      return plain(next, buildOpenItinerary({ destination, days, pax, travelStyle }), openFollowUps);
+    }
   }
   if (feasibility && !feasibility.feasible) {
     const chips = feasibility.minRequiredInr
@@ -329,6 +370,6 @@ export function chatTurn(raw: string, state: ChatState): Turn {
   const packages = g.matchedPackages.filter(p => !next.budgetInr ||
     p.pricePerPerson * (next.pax || 2) <= next.budgetInr).slice(0, 4);
   const reply = packages.length ? "Here are sample packages from the local catalog. Choose one to estimate your trip."
-    : "Where would you like to go? You can also tell me how many days, who’s travelling and your total budget.";
+    : "Where would you like to go? You can also tell me how many days and who’s travelling.";
   return { ...plain(next, reply, INTERVIEW_CHIPS.destination), matchedPackages: packages };
 }

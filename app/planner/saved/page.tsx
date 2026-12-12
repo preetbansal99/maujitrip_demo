@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "@/components/PageLink";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -17,12 +18,18 @@ export default async function SavedTrips() {
     <div className="mauji-planner min-h-screen flex flex-col">
       <Header />
       <main className="planner-archive flex-1">
-        <Link className="planner-action" href="/planner">← Back to planner</Link>
+        <Link className="planner-action" href="/planner"><ArrowLeft size={16} aria-hidden="true" /> Back to planner</Link>
         <h1>My saved trips</h1>
         {!owner ? (
-          <p><Link href="/account">Log in or sign up</Link> to see and save your itineraries.</p>
+          <>
+            <p>Log in to see the itineraries you saved and pick up where you left off.</p>
+            <Link className="planner-send" href="/account">Log in or sign up <ArrowRight size={16} aria-hidden="true" /></Link>
+          </>
         ) : trips.length === 0 ? (
-          <p>No saved trips yet. <Link href="/planner">Plan a trip</Link>, then choose “Save trip.”</p>
+          <>
+            <p>No saved trips yet. Create an itinerary with a budget, then choose “Save trip.”</p>
+            <Link className="planner-send" href="/planner">Plan a trip <ArrowRight size={16} aria-hidden="true" /></Link>
+          </>
         ) : (
           <>
             <p>These plans are private to your demo account. No reservations have been made.</p>

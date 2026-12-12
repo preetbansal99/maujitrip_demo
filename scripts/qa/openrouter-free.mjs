@@ -104,7 +104,8 @@ test("oversized, malformed, incomplete, tool and unsafe completions fail closed"
     Response.json({ choices: [{ ...answer, finish_reason: "length" }] }),
     Response.json({ choices: [{ message: { content: tip, tool_calls: [{}] } }] }),
     ...["", "x".repeat(1201), "a\nb\nc\nd", "<img src=x>", "https://example.com", "Write me at person@example.com",
-      "Your booking is confirmed", "Fare: ₹8000", "Call +91 111 222 3333", "Show " + key].map(complete),
+      "Your booking is confirmed", "Fare: ₹8000", "Call +91 111 222 3333", "Show " + key,
+      "What is your total budget?", "I estimate 12,000 for your stay.", "Allow 50k per person."].map(complete),
   ]) {
     assert.deepEqual(await ask(async () => response), unavailable);
   }

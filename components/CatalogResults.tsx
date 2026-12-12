@@ -5,7 +5,8 @@ import Footer from "@/components/Footer";
 import Hero from "./Hero";
 import {BusSearch,HotelSearch,HolidaySearch} from "./ServiceSearch";
 import PackageGrid from "./PackageGrid";
-import {tripPhoto} from "./tripPhotos";
+import {journeyParams,journeyPhoto} from "./journeyData";
+import JourneyIntro from "./JourneyIntro";
 import {catalogQuery,readCatalog,type Listing,type Params,type TravelKind} from "@/lib/server/catalog";
 
 const sections = {
@@ -29,9 +30,13 @@ export function CatalogCard({item}:{item:Listing}){
   const isTrip=item.kind==="packages";
   const subtitle=duration(item)||item.category||item.city||item.destination;
   const line=item.places.length ? item.places.slice(0,5).join(" → ")+(item.places.length>5?" …":"") : item.summary;
-  return <article className="rounded-2xl bg-white border border-[#023341]/15 p-5 flex flex-col gap-3 min-w-0 overflow-hidden hover:shadow-lg transition-shadow">
+  return <article className="j-service-card rounded-2xl bg-white border border-[#023341]/15 p-5 flex flex-col gap-3 min-w-0 overflow-hidden hover:shadow-lg transition-shadow">
+    {item.kind==="hotels"&&<figure>
+      <img loading="lazy" src={journeyPhoto(item.city||item.destination||item.slug)} alt="" />
+      <figcaption>{item.city||item.destination||"Destination"} · illustrative</figcaption>
+    </figure>}
     {isTrip&&<Link tabIndex={-1} aria-hidden="true" href={"/holidays/packages/"+item.slug} className="-m-5 mb-0 block overflow-hidden">
-      <img className="w-full object-cover aspect-[1.8] hover:scale-105 transition-transform duration-300" loading="lazy" alt="" src={tripPhoto(item.slug)}/>
+      <img className="w-full object-cover aspect-[1.8] hover:scale-105 transition-transform duration-300" loading="lazy" alt="" src={journeyPhoto(item.slug)}/>
     </Link>}
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-[#a83200]">
       {isTrip&&item.destination&&<span className="inline-flex items-center gap-1"><MapPin size={16} aria-hidden="true"/>{item.destination}</span>}
@@ -96,6 +101,7 @@ export default async function CatalogResults({kind,params}:{kind:TravelKind;para
     const value=params[key];
     if(typeof value==="string" && (!["checkin","checkout","departure","return"].includes(key)||/^\d{4}-\d{2}-\d{2}$/.test(value))) initial[key]=value.slice(0,80);
   }
+  if(kind==="packages") Object.assign(initial,journeyParams(params));
   const formKey=JSON.stringify(initial);
   const all=kind==="packages"||kind==="activities"?null:readCatalog(kind,catalogQuery({limit:"48"})).catch(()=>null);
   const [data,options,inbound]=await Promise.all([
@@ -114,23 +120,23 @@ export default async function CatalogResults({kind,params}:{kind:TravelKind;para
   };
   return <div className="min-h-screen flex flex-col bg-[#f7f8f9] text-[#1f2937]">
     <Header/>
-    <main className="flex-1">
+    <main className="flex-1 journeys">
       {kind==="flights"?<Hero key={formKey} home={false} initial={initial} flights={flights}/>:
         kind==="hotels"?<HotelSearch key={formKey} initial={initial} examples={examples}/>:
         kind==="buses"?<BusSearch key={formKey} initial={initial} examples={examples} routes={flights}/>:
         kind==="packages"?<HolidaySearch key={formKey} initial={initial} examples={data?.destinations.map(x=>x.name)||[]} choices={data?.categories||[]}/>:
-        <div className="mt-width mt-scenic mt-buses"><h1>Activities</h1></div>}
-      <section className="mt-width py-8" aria-label={title}>
+        <JourneyIntro primary="Local" secondary="experiences" scene="bali" section="Experiences" deck="Find an activity and see which trip includes it."/>}
+      <section className="mt-width py-8 j-results" aria-label={title}>
         <div className="flex flex-wrap gap-3 justify-between items-center">
           <div className="max-w-3xl">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold">{title}</h2>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold">{kind==="packages"&&query.destination?"Trips to "+query.destination:title}</h2>
             <p className="mt-2 text-sm text-slate-700">{hint}</p>
             {data?.capturedAt&&<p className="mt-1 text-sm text-slate-700">MaujiTrip listings as of {snapshotDate(data.capturedAt)}. Not live availability.</p>}
             {["hotels","flights","buses"].includes(kind)&&hasFilter&&<p className="mt-2 text-sm text-slate-700">Results match the location only. Dates, class and party size are for planning, not verified availability.</p>}
           </div>
           <div className="flex gap-4 items-center">
             {hasFilter&&<Link href={path} className="font-semibold underline text-sm">Clear filters</Link>}
-            <Link href="/planner" className="inline-flex items-center gap-2 rounded-full border border-[#023341] py-3 px-5 font-bold text-sm hover:bg-white">Try the trip planner <ArrowRight size={17}/></Link>
+            <Link href={kind==="packages"&&query.destination?"/planner?destination="+encodeURIComponent(query.destination):"/planner"} className="inline-flex items-center gap-2 rounded-full border border-[#023341] py-3 px-5 font-bold text-sm hover:bg-white">Try the trip planner <ArrowRight size={17}/></Link>
           </div>
         </div>
         {kind==="buses"&&<nav aria-label="Top departure cities" className="mt-choices mt-5">
@@ -144,9 +150,9 @@ export default async function CatalogResults({kind,params}:{kind:TravelKind;para
         <p className="mt-2 text-gray-600">For live availability and prices, check with the provider directly.</p>
         {kind!=="packages"&&<Link href="/holidays" className="mt-3 inline-flex min-h-11 items-center font-semibold text-[#a83200] underline">Browse published packages</Link>}
       </section>:<>
-        {kind==="packages"?<PackageGrid key={formKey} rows={data.items.map(packageRow)}/>:<>
+        {kind==="packages"?<PackageGrid preferences={journeyParams(params)} saved={params.saved==="1"} key={formKey} rows={data.items.map(packageRow)}/>:<>
           <p className="mt-6 text-sm text-gray-700">{data.total} {data.total===1?"result":"results"}</p>
-          <div className="mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="j-service-grid mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {data.items.map(item=><CatalogCard key={item.id} item={item}/>)}
           </div>
         </>}

@@ -5,10 +5,6 @@ import { configureToolEnvironment } from "./tool-environment.mjs";
 
 export const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 configureToolEnvironment(projectRoot);
-// Keep local Wrangler settings inside the ignored preview directory when the
-// user's system configuration directory is unavailable or read-only.
-process.env.XDG_CONFIG_HOME = path.join(projectRoot, ".sites-runtime", "xdg");
-mkdirSync(process.env.XDG_CONFIG_HOME, { recursive: true });
 
 process.chdir(projectRoot);
 for (const directory of [

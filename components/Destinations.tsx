@@ -1,7 +1,7 @@
 import Link from "@/components/PageLink";
-import { Flame, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import type { HomeCatalog } from "@/lib/server/catalog";
-import {tripPhoto} from "./tripPhotos";
+import {journeyPhoto} from "./journeyData";
 
 export default function Destinations({destinations,areas}:Pick<HomeCatalog,"destinations"|"areas">) {
   if(!destinations.length&&!areas.length)return null;
@@ -11,17 +11,17 @@ export default function Destinations({destinations,areas}:Pick<HomeCatalog,"dest
       const items=areas.filter(a=>a.domestic===domestic);
       if(!items.length)return null;
       const label=domestic?"Indian Holidays":"International Holidays";
-      return <div className="home-places" key={label}>
-        <div><Flame size={43} fill="#ed413e" color="#ed413e"/><div><h2>{label}</h2>Destinations</div></div>
+      return <details className="j-places" key={label}>
+        <summary>{label}<span>{items.length} places</span></summary>
         <ul aria-label={label}>
           {items.map(a=><li key={a.id}>
             <Link href={"/holidays/destinations/"+encodeURIComponent(a.slug)}>
-              <img alt="" loading="lazy" src={tripPhoto(a.slug)}/>
+              <img alt="" loading="lazy" src={journeyPhoto(a.slug)}/>
               <span><MapPin size={13}/>{a.title}</span>
             </Link>
           </li>)}
         </ul>
-      </div>;
+      </details>;
     })}
     {destinations.filter(d=>!names.has(d.name)).map(d=><Link key={d.name} href={"/holidays?destination="+encodeURIComponent(d.name)} className="inline-flex min-h-11 items-center px-4 font-semibold underline">{d.name} ({d.packagesCount})</Link>)}
   </section>;

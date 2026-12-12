@@ -29,7 +29,7 @@ export function freeIdeasRequest(destination: string, topic: IdeaTopic) {
       max_price: { prompt: 0, completion: 0, request: 0 },
     },
     messages: [
-      { role: "system", content: "Give one to three brief general travel tips in plain English, one per line. No markdown, links, contact details, price quotes, schedules, availability or booking claims, legal rules or personal advice. Never request personal information or claim verification." },
+      { role: "system", content: "Give one to three brief general travel tips in plain English, one per line. Do not ask the traveller for details or discuss spending or estimates. No markdown, links, contact details, price quotes, schedules, availability or booking claims, legal rules or personal advice. Never request personal information or claim verification." },
       { role: "user", content: JSON.stringify({ destination, topic: topics[topic] }) },
     ],
     max_tokens: 220,
@@ -85,6 +85,9 @@ function travelTips(data: unknown, key: string): string | null {
   if (/\b(?:inr|usd|eur|rupees?|rs\.?\s*\d|verified|guaranteed|confirmed|booked|available now|password|otp|api key|credit card|send money)\b/i.test(text)) return null;
   if (/\b(?:send|provide|share|enter|upload)\s+(?:me\s+)?(?:the\s+|your\s+)?(?:passports?|contact|phone|card|bank|personal|identity|login|account|email|mobile)\b/i.test(text)) return null;
   if (/\b(?:payment|price[ds]?|fares?|costs?|discounts?|availability|reservations?|refunds?|pin code|cvv|passcode|maujitrip)\b/i.test(text)) return null;
+  // The provider has no trip financial context. Reject advice that tries to
+  // reopen intake or quote a total, even without a currency symbol.
+  if (/\b(?:budgets?|spending|spend limit|estimates?|estimated|quotes?|quoted|lakh[s]?|dollars?|rupiah|idr)\b|\b\d+(?:,\d{2,3})+\b|\b\d{4,}\b|\b\d+(?:\.\d+)?k\b/i.test(text)) return null;
   return text;
 }
 

@@ -16,6 +16,7 @@ import {
   type HotelItem,
 } from "@/data/inventory";
 import { buildRulePlan, type PlannerState, type TripPlan } from "@/lib/planner/engine";
+import { isFlexibleBudget } from "@/lib/planner/budget";
 
 /**
  * Generates the complete inventory grounding block injected into the agent's context.
@@ -555,7 +556,7 @@ function parseDeparture(text: string, state?: PlannerState | null) {
     const start=marker.index+marker[0].length;
     const tail=text.slice(start);
     if (/^(?:\d|₹|rs\b|inr\b|today\b|tomorrow\b|next\b|the\b|this\b|my\b|jan(?:uary)?\b|feb(?:ruary)?\b|mar(?:ch)?\b|apr(?:il)?\b|may\b|june?\b|july?\b|aug(?:ust)?\b|sept?(?:ember)?\b|oct(?:ober)?\b|nov(?:ember)?\b|dec(?:ember)?\b)/i.test(tail)) continue;
-    const phrase=tail.split(/(?:\s+(?:to|for|with|under|budget|on|departing|in|during|next|within|by|at|and\s+(?:want|would|need|stay|visit|spend))\b|[₹,;.!?\n→])/i,1)[0].trim();
+    const phrase=tail.split(/(?:\s+(?:to|for|with|under|budget|on|departing|in|during|next|within|by|at|(?:and\s+)?(?:no\s+(?:limit|cap|budget|fixed|spending)|(?:flexible|unlimited|open)\s+budget)|and\s+(?:want|would|need|stay|visit|spend))\b|[₹,;.!?\n→])/i,1)[0].trim();
     if (!phrase) continue;
     destinationText=destinationText.replace(marker[0]+phrase,' ');
     const origin=resolveDepartureCity(phrase);
@@ -590,6 +591,7 @@ export function extractParametersFromTurn(
   days: number | null;
   pax: number | null;
   budgetInr: number | null;
+  budgetFlexible: boolean;
   theme: string | null;
   fromCity: string;
   askOrigin: boolean;
@@ -637,8 +639,8 @@ export function extractParametersFromTurn(
   const budgetPatterns = [
     /(?:₹|\brs\.?|\binr)\s*(\d+(?:\.\d+)?)(?:\s*(k|thousand|hazar|hazaar|lakhs?|l)\b)?/i,
     /\b(\d+(?:\.\d+)?)\s*(k|thousand|hazar|hazaar|lakhs?|l)\b/i,
-    /\b(?:budget|under|within|max|sirf|only|around|mein|me)\s+(?:is\s+|of\s+|to\s+|around\s+|rs\.?\s*|₹\s*)?(\d{3,})\b/i,
-    /\b(\d{3,7})\s*(?:rupees|rs|inr|budget|mein|me|tak|only|total)\b/i,
+    /\b(?:budget|under|within|max|sirf|only|around|mein|me|limit|cap(?: it)?|up to)\s+(?:is\s+|of\s+|to\s+|at\s+|around\s+|rs\.?\s*|₹\s*)?(?:now\s+)?(\d{3,})\b/i,
+    /\b(\d{3,})\s*(?:rupees|rs|inr|budget|mein|me|tak|only|total|per\s+(?:person|head)|pp|each|prati\s+vyakti)\b/i,
   ];
 
   for (const pat of budgetPatterns) {
@@ -667,6 +669,12 @@ export function extractParametersFromTurn(
     invalid = "Enter a total budget between ₹1 and ₹10,00,00,000.";
   }
 
+  // Preserve the answer on edits and follow-ups. A new explicit cap wins
+  // over vague flexibility; removing a cap must clear the old amount.
+  const budgetFlexible = budgetInr === null && (
+    state?.budgetFlexible === true || isFlexibleBudget(text, state?.currentSlot === "budgetInr")
+  );
+
   let theme: string | null = null;
   if (/\b(?:honeymoon|romantic|couple|anniversary)\b/i.test(lower)) theme = "honeymoon";
   else if (/\b(?:adventure|trek|rafting|paragliding|camping|snow|bike)\b/i.test(lower)) theme = "adventure";
@@ -680,7 +688,8 @@ export function extractParametersFromTurn(
     destination,
     days,
     pax,
-    budgetInr: budgetInr ?? state?.budgetInr ?? null,
+    budgetInr: budgetFlexible ? null : budgetInr ?? state?.budgetInr ?? null,
+    budgetFlexible,
     theme,
     fromCity: route.fromCity,
     askOrigin: route.ask,
@@ -717,12 +726,13 @@ export function autoGroundTurn(
       summaryText: "", plan: null, feasibility: null, matchedPackages: [], matchedHotels: [],
       updatedState: plannerState ? {...plannerState, phase: "guiding", awaitingOrigin: true,
         destination: extracted.destination, days: extracted.days, pax: extracted.pax, budgetInr: extracted.budgetInr,
-        plan: null, feasibility: null} : null,
+        budgetFlexible: extracted.budgetFlexible, plan: null, feasibility: null} : null,
     };
   }
   const summaries: string[] = [];
-  let plan: TripPlan | null = plannerState?.plan || null;
-  let feasibility: FeasibilityResult | null = plannerState?.feasibility || null;
+  // Never carry an old quote into an unpriced or partial request.
+  let plan: TripPlan | null = null;
+  let feasibility: FeasibilityResult | null = null;
   let matchedPackages: HolidayPackage[] = [];
   let matchedHotels: HotelItem[] = [];
 
@@ -732,11 +742,11 @@ export function autoGroundTurn(
   const style = /\bfriends\b/i.test(userMessage) ? "Friends"
     : /\bgroup of|\(group\)/i.test(userMessage) ? "Group"
     : /\bfamily\b/i.test(userMessage) ? "Family" : travelStyle;
-  if (extracted.destination && extracted.budgetInr !== null) {
+  if (extracted.destination && extracted.days && extracted.pax && extracted.budgetInr !== null) {
     const out = executeTool("build_trip_plan", {
       destination: extracted.destination,
-      days: extracted.days || 4,
-      pax: extracted.pax || 2,
+      days: extracted.days,
+      pax: extracted.pax,
       totalBudgetInr: extracted.budgetInr,
       travelStyle: style || undefined,
       fromCity: extracted.fromCity,
@@ -781,7 +791,8 @@ export function autoGroundTurn(
         days: extracted.days ?? feasibility?.days ?? null,
         pax: extracted.pax ?? feasibility?.pax ?? null,
         travelStyle: style,
-        budgetInr: extracted.budgetInr ?? plannerState.budgetInr,
+        budgetInr: extracted.budgetInr,
+        budgetFlexible: extracted.budgetFlexible,
         plan,
         feasibility,
       }

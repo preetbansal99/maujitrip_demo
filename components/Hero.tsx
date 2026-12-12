@@ -1,5 +1,6 @@
 "use client";
 
+import JourneyIntro from "./JourneyIntro";
 import Link from "@/components/PageLink";
 import { ArrowLeftRight, Building, Bus, Plane, MapPin, Search, Umbrella, X } from "lucide-react";
 import { useState } from "react";
@@ -60,7 +61,7 @@ export default function Hero({flights,initial={},home=true}:Pick<HomeCatalog,"fl
     </div>;
   }
   return <section className={home?"ticket-scene flight-hero flight-home":"ticket-scene flight-hero"} aria-label="Flight search">
-    <div className="ticket-picture">
+    {home ? <div className="ticket-picture">
       <img alt="" src="/images/home-banner-1280.webp" width={1280} height={360}
         srcSet="/images/home-banner-720.webp 720w, /images/home-banner-1280.webp 1280w, /images/home-banner-1791.webp 1791w"
         sizes="100vw" fetchPriority="high"/>
@@ -68,7 +69,7 @@ export default function Hero({flights,initial={},home=true}:Pick<HomeCatalog,"fl
         <h1>{home?<>Where to <em>next?</em></>:<>Find a <em>flight route</em></>}</h1>
         <p><MapPin size={15} aria-hidden="true"/>Marina Bay, Singapore</p>
       </div>
-    </div>
+    </div> : <JourneyIntro section="Flights" scene="flight" primary="Find your" secondary="flight route" deck="Compare departure cities and routes for the journey ahead." compact/>}
     <form action="/flights" method="get" className="mt-glass ticket" onSubmit={e=>{
       if(!from.trim()||!to.trim()||airportKey(from)===airportKey(to)){
         e.preventDefault();setError("Choose two different airports.");

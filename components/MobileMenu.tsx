@@ -1,63 +1,64 @@
 "use client";
 
 import Link from "@/components/PageLink";
-import { X } from "lucide-react";
-import { useRef, type Ref } from "react";
+import { MapPinned } from "lucide-react";
+import type { Ref } from "react";
+import Wordmark from "./Wordmark";
 
-const LINKS = [
-  { label: "Demo account", href: "/account" },
-  { label: "AI Trip Planner", href: "/planner" },
-  { label: "Flight", href: "/flights" },
-  { label: "Hotel", href: "/hotels" },
-  { label: "Bus", href: "/bus" },
-  { label: "Activities", href: "/activities" },
-  { label: "Holiday Packages", href: "/holidays" },
-  { label: "About Us", href: "/about" },
-  { label: "Contact Us", href: "/contact" },
-  { label: "Blogs", href: "/blog" },
-];
+const primary = [
+  ["Home", "/"],
+  ["Destinations", "/holidays"],
+  ["Experiences", "/activities"],
+  ["About", "/about"],
+  ["Contact", "/contact"],
+] as const;
+const secondary = [
+  ["Flights", "/flights"],
+  ["Hotels", "/hotels"],
+  ["Buses", "/bus"],
+  ["Guides", "/blog"],
+  ["Account", "/account"],
+] as const;
 
+// One native modal for every breakpoint; Escape, outside inertness and focus are native.
 export default function MobileMenu({ ref, path, onClose }: {
   ref: Ref<HTMLDialogElement>;
   path: string;
   onClose: () => void;
 }) {
-  const first = useRef<HTMLButtonElement>(null);
-  const last = useRef<HTMLAnchorElement>(null);
   return (
-    <dialog id="mobile-menu" ref={ref} aria-label="Menu" onClose={onClose} className="route-dialog"
-      onKeyDown={event => {
-        if (event.key !== "Tab" || event.target !== (event.shiftKey ? first : last).current) return;
-        event.preventDefault();
-        (event.shiftKey ? last : first).current?.focus();
+    <dialog id="mobile-menu" ref={ref} aria-label="Main menu" onClose={onClose}
+      className="v-menu" onClick={event => {
+        // Close before a full-page link leaves; Back should restore the page, not the overlay.
+        if (!event.ctrlKey && !event.metaKey && !event.shiftKey && event.target instanceof Element &&
+              event.target.closest("a[href]")) event.currentTarget.close();
       }}>
-      {/* Native controls keep the drawer dismissible even on a slow connection. */}
-      <form method="dialog" className="route-scrim" aria-hidden="true">
-        <button type="submit" tabIndex={-1} aria-label="Dismiss menu" />
-      </form>
-      <div className="route-drawer">
-        <form method="dialog" className="route-drawer-head">
-          <img alt="MaujiTrip" src="/images/maujitrip-logo.png" width="108" height="41" />
-          <button type="submit" ref={first} aria-label="Close menu" autoFocus>
-            <X size={22} aria-hidden="true" />
+      <div className="v-menu-scenery" aria-hidden="true" />
+      <div className="v-menu-scroll">
+        <form method="dialog" className="v-headbar">
+          <Wordmark />
+          <button type="submit" autoFocus className="v-menu-toggle v-menu-close" aria-label="Close menu">
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
           </button>
         </form>
-        <nav aria-label="Mobile navigation">
-          {LINKS.map(({label,href}) => (
-            <Link key={label} href={href}
-              aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}
-              onClick={event => event.currentTarget.closest("dialog")?.close()}>
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="route-drawer-actions">
-          <Link href="/planner" className="route-action" onClick={event => event.currentTarget.closest("dialog")?.close()}>
-            Plan a trip
+        <div className="v-menu-content">
+          <p>Where to next?</p>
+          <nav aria-label="Main navigation" className="v-menu-primary">
+            {primary.map(([label, href]) => (
+              <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>
+                <span>{label}</span>
+              </Link>
+            ))}
+          </nav>
+          <Link href="/planner" className="v-pill v-menu-action">
+            Plan my trip <span><MapPinned size={18} aria-hidden="true" /></span>
           </Link>
-          <Link href="/contact" ref={last} className="route-mark" onClick={event => event.currentTarget.closest("dialog")?.close()}>
-            Need help?
-          </Link>
+          <nav aria-label="Travel tools" className="v-menu-tools">
+            {secondary.map(([label, href]) => (
+              <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>
+            ))}
+          </nav>
         </div>
       </div>
     </dialog>

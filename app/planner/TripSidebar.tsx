@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ArrowUpRight, Bookmark, PanelLeft, Search, SlidersHorizontal, SquarePen, Trash2, UserRound, X } from "lucide-react";
 import Link from "@/components/PageLink";
+import Wordmark from "@/components/Wordmark";
 import type { Notebook } from "./chat-store";
 
 interface Props {
@@ -33,10 +34,7 @@ export function TripSidebar({ notebook: { sessions, activeId }, mobile, onClose,
   return (
     <aside className="planner-sidebar" aria-label="Trip chats">
       <div className="planner-brand">
-        <Link href="/" aria-label="MaujiTrip demo home">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/maujitrip-logo.png" alt="MaujiTrip" width="106" height="40" />
-        </Link>
+        <Wordmark plain />
         <button type="button" className="planner-icon" onClick={onClose}
           aria-label={mobile ? "Close chats" : "Collapse sidebar"} title={mobile ? "Close chats" : "Collapse sidebar"}>
           {mobile ? <X size={19} /> : <PanelLeft size={18} />}
