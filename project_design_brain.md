@@ -1,0 +1,30 @@
+# MaujiTrip Studio: Project Design Brain
+
+**Branch:** `prod3`. Start here before changing an existing page or adding a new one. Decisions below describe the released Studio redesign unless labeled **proposed**. The private Studio and the original demo are separate; do not publish changes across both.
+
+## Brand and layout
+- Editorial travel, not a booking dashboard: original destination photography, a warm paper canvas, restrained charcoal type, generous gaps and clear hierarchy. One focal point in each section. Avoid sparkles, gradient-heavy cards, glass everywhere, decorative counters, and unverified testimonials or ratings.
+- Use existing tokens in `app/traveller-shell.css`: paper near `#faf9f6`, ink/accent near `#1e262a`, muted `#58605f`, line `#dedfdc`; Inter Display Medium for headlines and Inter for body and controls. Use `--v-display`, `--v-font`, `--v-flow` (1100px content cap), and `--v-gutter` rather than a second palette or typography system. Use one H1, calm small labels, and dark-on-paper controls.
+- Use full-bleed photographic heroes with a soft paper fade on editorial pages; keep product tools quieter. Put images on the site, compress to WebP, reserve size before they load, and document provenance. Never use the reference site's branding, photos, or CDN.
+- Keep shared `Header`, `MobileMenu`, `Footer`, and `Wordmark`. Keep the fixed compact nav on scroll, use the full-screen landscape menu rather than a drawer, and reserve the masthead height on quiet pages. Menu opens with Enter/Space; Escape closes and restores focus. Use the wordmark slot and favicon when the owner provides the final logo; do not bake the logo into hero art.
+
+## Pick a template, then wire it
+| New page | Copy the structure of | Preserve |
+| --- | --- | --- |
+| Editorial / landing | `app/page.tsx`, `components/journey-home/` | Hero → discovery → story → next action, not an exact reference clone |
+| Destination / detail / guide | `app/holidays/`, `app/blog/` | Existing catalogue or guide data, local links, real slugs, photo card and route patterns |
+| Search / service | `app/flights/`, `app/hotels/`, `app/bus/`, `app/activities/` | Native forms, valid GET filters, date and party context, empty and error states |
+| Planner / account | `app/planner/`, `app/account/` | Single chat composer, guest planning, optional budget, private saved trips; no model picker |
+| Contact / policy | `app/contact/`, `components/StaticInfoPage.tsx` | Shared editorial shell, readable text, draft-only contact unless delivery is implemented |
+
+Add a useful inbound link from the right parent page and a clean return route. Add primary navigation links only when they are top-level tasks. Demo prices are indicative; dates are preferences, not inventory. Do not invent a booking, payment, shipment, marketing signup, or live model response.
+
+## Motion
+- **Shipped:** Page-open hero timing is badge → both headline lines as one → supporting line → search; heading wait 317 ms, rise/fade 617 ms. Menu landscape settles from ~1.075× over ~1.32 s; links arrive in order at 167/250/300/383/450 ms. Carousel image crossfade is ~1.15 s; copy and slide controls stay independent. Use existing patterns before adding variants.
+- **Proposed for the next motion pass, not yet shipped:** Normal native scroll; the landscape or section is already in view, then text rises and fades by logical groups, then CTA or media; use per-element viewport entry and a one-time timed reveal. See [scroll reveal recipe](docs/redesign/SCROLL-REVEALS.md). Do not duplicate page-open animation on every section or simulate scroll smoothing.
+- Animate opacity and transform. Keep button hit areas and header steady. Gate hover motion to fine pointers; honor reduced motion. No hidden content if scripts fail, and never require motion to read, click, or tab to a control.
+
+## Definition of done
+- Check first paint, 375/768/1440px layouts or nearest available, overflow, typography contrast, keyboard, touch, and reduced motion. Use both slow scrolling and a fast jump. Verify navigation through real user entry points and at least one empty/error state.
+- For planner changes, replay Bali / 15 days / 3 friends / no budget cap. Don't ask for budget again or offer an incompatible five-day package; don't invent a quote.
+- Label each new rule **shipped**, **observed**, or **proposed**. List the changed files, evidence, and any remaining mismatch in `docs/redesign/`; update this brain only when a reusable project rule changes. A style match isn't evidence of pixel or motion parity.
