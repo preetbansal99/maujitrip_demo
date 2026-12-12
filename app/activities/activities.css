@@ -1,0 +1,32 @@
+.mt-activities > div {
+  min-height: calc(100svh - 1.75rem);
+  background: var(--mt-premium-paper, #fbf8f1);
+  color: var(--mt-premium-ink, #17322c);
+}
+.mt-activities main { padding: clamp(2rem, 6vw, 5rem) 0; }
+.mt-activities main > .mt-scenic {
+  width: min(92%, 1117px);
+  margin: 0 auto;
+  padding: 0 0 1.25rem;
+  background: none;
+  min-height: 0;
+  color: var(--mt-premium-ink, #17322c);
+  align-items: flex-start;
+  border-bottom: 1px solid var(--mt-premium-hairline, #d8d0c0);
+}
+.mt-activities main > .mt-scenic h1 {
+  font: 400 clamp(2.8rem, 7vw, 5.5rem)/.98 var(--mt-premium-serif, Georgia, serif);
+  letter-spacing: -.055em;
+  margin: 0;
+  text-shadow: none;
+}
+.mt-activities main > section {
+  width: min(92%, 1117px);
+  padding: 1.25rem 0 0;
+}
+.mt-activities main > section > div:first-child h2 { display: none; }
+.mt-activities main > section > [role="status"] {
+  border-left: 2px solid var(--mt-premium-rust, #a64226);
+  border-radius: 0;
+  background: #f4efe4;
+}

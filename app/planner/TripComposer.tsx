@@ -1,0 +1,167 @@
+import { useRef, useState } from "react";
+import { ArrowUp, ChevronRight, Globe2, MapPin, Mountain, Plus, Square, Waves, X } from "lucide-react";
+import { sensitiveTripText } from "@/lib/ai/chat-privacy";
+import { demoPackages } from "@/data/inventory";
+import { INTERVIEW_CHIPS } from "@/lib/planner/engine";
+import { PRIVACY_MESSAGE, type Offer } from "./chat-store";
+
+const PROMPTS = [
+  "Plan 4 days in Goa for 2 adults from Mumbai under ₹45,000",
+  "Plan 5 days in Manali for a couple",
+  "Plan 7 days in Kerala for 4 people",
+];
+const STARTERS = [
+  { label: "Goa", icon: Waves },
+  { label: "Himachal", icon: Mountain },
+  { label: "Kerala", icon: MapPin },
+];
+
+const SAMPLE_TRIPS = [
+  { destination: "Goa", title: "Beaches and Old Goa", art: "beach" },
+  { destination: "Himachal", title: "Shimla to Manali", art: "adventure" },
+  { destination: "Varanasi", title: "Varanasi and Ayodhya", art: "pilgrimage" },
+].flatMap(({ destination, title, art }) => {
+  const pkg = demoPackages.find(p => p.destination === destination);
+  return pkg ? [{ pkg, title, art }] : [];
+});
+
+interface Props {
+  loading: boolean;
+  starter: boolean;
+  placeholder: string;
+  onSend: (text: string) => void;
+  onStop: () => void;
+  planToPrompt: (pkg: Offer) => string;
+}
+
+// Keep drafts out of localStorage and avoid re-rendering the transcript on each keystroke.
+export function TripComposer({ loading, starter, placeholder, onSend, onStop, planToPrompt }: Props) {
+  const [value, setValue] = useState("");
+  const [error, setError] = useState("");
+  const tools = useRef<HTMLDialogElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+
+  function submit() {
+    const text = value.trim();
+    if (!text || loading) return;
+    if (sensitiveTripText(text)) {
+      setError(PRIVACY_MESSAGE);
+      field.current?.focus();
+      return;
+    }
+    setError("");
+    setValue("");
+    if (field.current) {
+      field.current.style.height = "";
+      field.current.focus({ preventScroll: true });
+    }
+    onSend(text);
+  }
+
+  function choose(text: string) {
+    if (loading) return;
+    tools.current?.close();
+    onSend(text);
+  }
+
+  return <>
+    <form
+      className="planner-form"
+      onSubmit={e => { e.preventDefault(); submit(); }}
+    >
+      <button type="button" aria-label="Add trip details" title="Destinations and sample trips"
+        aria-haspopup="dialog" disabled={loading}
+        className="planner-icon planner-add" onClick={() => tools.current?.showModal()}>
+        <Plus size={22} aria-hidden="true" />
+      </button>
+      <textarea
+        ref={field}
+        className="planner-input"
+        aria-label="Describe your trip"
+        aria-describedby={error ? "planner-input-error planner-data-use" : "planner-data-use"}
+        aria-invalid={!!error}
+        placeholder={placeholder}
+        rows={1}
+        maxLength={3800}
+        value={value}
+        enterKeyHint="send"
+        onChange={e => {
+          const node = e.currentTarget;
+          setValue(node.value);
+          setError("");
+          node.style.height = "auto";
+          node.style.height = node.scrollHeight + "px";
+        }}
+        onKeyDown={e => {
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+          if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
+            e.preventDefault();
+            submit();
+          } else if (e.key === "Escape" && loading) onStop();
+        }}
+      />
+      {loading ? (
+        <button key="stop" type="button" className="planner-send" onClick={onStop}
+          aria-label="Stop generating" title="Stop generating">
+          <Square size={14} fill="currentColor" aria-hidden="true" />
+        </button>
+      ) : (
+        <button key="send" type="submit" className="planner-send" aria-label="Send" aria-describedby="planner-data-use"
+          disabled={!value.trim()} title="Send">
+          <ArrowUp size={21} strokeWidth={2.4} aria-hidden="true" />
+        </button>
+      )}
+    </form>
+    <p className="planner-data-use" id="planner-data-use">For signed-in travel tips, only your destination and topic go to OpenRouter.</p>
+    {error && <p role="alert" id="planner-input-error">{error}</p>}
+    {starter && (
+      <div className="planner-chips" role="group" aria-label="Choose a destination">
+        {STARTERS.map(({ label, icon: Icon }) =>
+          <button type="button" key={label} className="planner-chip" onClick={() => choose(label)}>
+            <Icon size={16} aria-hidden="true" />{label}
+          </button>
+        )}
+        <button type="button" className="planner-chip" aria-haspopup="dialog" onClick={() => tools.current?.showModal()}>
+          <Globe2 size={16} aria-hidden="true"/>{'All ' + INTERVIEW_CHIPS.destination.length + ' destinations'}
+        </button>
+      </div>
+    )}
+    <dialog ref={tools} className="planner-dialog planner-ideas" aria-labelledby="trip-ideas-title"
+      onClick={e => { if (e.target === e.currentTarget) tools.current?.close(); }}>
+      <div>
+        <div className="planner-tool-head">
+          <h2 id="trip-ideas-title">Choose a trip</h2>
+          <button type="button" className="planner-icon" aria-label="Close trip ideas" onClick={() => tools.current?.close()}>
+            <X size={19} />
+          </button>
+        </div>
+        <p>Pick a destination to plan your trip one step at a time.</p>
+        <div className="planner-chips">
+          {INTERVIEW_CHIPS.destination.map(place =>
+            <button type="button" className="planner-chip" key={place} onClick={() => choose(place)}>{place}</button>
+          )}
+        </div>
+        <h3>Ready-made routes</h3>
+        <p>Sample prices per person</p>
+        <ul className="planner-index">
+          {SAMPLE_TRIPS.map(({ pkg, title, art }) =>
+            <li key={pkg.id}>
+              <button type="button" className="planner-trip" onClick={() => choose(planToPrompt(pkg))}>
+                {/* Static thumbnails use local WebP assets. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/images/trips/${art}.webp`} width={58} height={44} loading="lazy" decoding="async" alt="" />
+                <span><strong>{title}</strong><small>{pkg.durationDays} days · {pkg.bestSeason}</small></span>
+                <strong>₹{pkg.pricePerPerson.toLocaleString("en-IN")}</strong>
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </li>
+          )}
+        </ul>
+        <h3>Try a sample question</h3>
+        {PROMPTS.map(prompt => <button className="planner-example" key={prompt} type="button" onClick={() => choose(prompt)}>
+          {prompt}<ChevronRight size={16} aria-hidden="true" />
+        </button>)}
+      </div>
+    </dialog>
+  </>;
+}

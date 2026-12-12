@@ -1,0 +1,580 @@
+{
+  "origin": "https://maujitrip.com",
+  "scope": "Sampled public surfaces, their links and reviewed catalogue URLs, not a full crawl or verification of source availability.",
+  "routes": [
+    {
+      "path": "/",
+      "priority": 0,
+      "kind": "search",
+      "evidence": "public screen",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/flights",
+      "priority": 0,
+      "kind": "search",
+      "evidence": "public screen",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/hotels",
+      "priority": 0,
+      "kind": "search",
+      "evidence": "public screen",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/bus",
+      "priority": 0,
+      "kind": "search",
+      "evidence": "public screen",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/holidays",
+      "priority": 0,
+      "kind": "search",
+      "evidence": "public screen",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/about",
+      "priority": 1,
+      "kind": "content",
+      "evidence": "public screen",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/contact",
+      "priority": 1,
+      "kind": "content",
+      "evidence": "public screen",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/terms",
+      "priority": 1,
+      "kind": "content",
+      "evidence": "public screen",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/user-agreement",
+      "priority": 1,
+      "kind": "content",
+      "evidence": "public screen",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/declaration",
+      "priority": 1,
+      "kind": "content",
+      "evidence": "public screen",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/cancellation-refund",
+      "priority": 1,
+      "kind": "content",
+      "evidence": "public screen",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/privacy-policy",
+      "priority": 1,
+      "kind": "content",
+      "evidence": "public screen",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/blog",
+      "priority": 1,
+      "kind": "content",
+      "evidence": "public screen",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/activities",
+      "priority": 2,
+      "kind": "empty-shell",
+      "evidence": "public screen",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/packages",
+      "priority": 2,
+      "kind": "empty-shell",
+      "evidence": "public screen",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/themes/honeymoon",
+      "priority": 1,
+      "kind": "themes",
+      "evidence": "public screen",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/holidays/themes/family",
+      "priority": 1,
+      "kind": "themes",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/themes/adventure",
+      "priority": 1,
+      "kind": "themes",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/themes/beach",
+      "priority": 1,
+      "kind": "themes",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/themes/pilgrimage",
+      "priority": 1,
+      "kind": "themes",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/themes/group-departure",
+      "priority": 1,
+      "kind": "themes",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/odisha-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/leh-ladakh-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/himachal-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/uttarakhand-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/gujarat-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/north-east-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/maldives-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/welcome-to-kerala",
+      "priority": 1,
+      "kind": "excluded-invalid-source",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/some",
+      "priority": 1,
+      "kind": "excluded-invalid-source",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/maharashtra-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/varanasi-tour-package",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/ayodhya-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/ooty-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/manali-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/goa-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/kerala-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/andaman-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/kashmir-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/rajasthan-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public screen",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/holidays/destinations/chardham-yatra-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/almaty-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/europe-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/singapore-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/thailand-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/malaysia-tour-package",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/turkey-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/vietnam-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/japan-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/dubai-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/bali-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/destinations/sri-lanka-tour-packages",
+      "priority": 1,
+      "kind": "destinations",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/manali-honeymoon-special",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/dubai-city-break",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/goa-family-getaway",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/7-nights-8-days-rajasthan-tour-package",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public screen",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/holidays/packages/rajasthan-tour-package-5-nights-6-days",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/royal-rajasthan-pink-city-to-golden-sands",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/golden-jaisalmer-desert-nights-royal-heritage",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/royal-rajasthan-forts-desert-sands-timeless-heritage",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/royal-rajasthan-forts-desert-lakes",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/royal-rajasthan-heritage-wildlife-sacred-trails",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/ranthambore-wildlife-adventure-into-the-tigers-territory",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/dubai-delights-city-lights-desert-adventures",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/kerala-tour-misty-hills-to-serene-backwaters",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/kerala-escape-from-misty-hills-to-coastal-bliss",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/holidays/packages/kerala-in-7-days-nature-at-every-turn",
+      "priority": 1,
+      "kind": "packages",
+      "evidence": "public link / reviewed snapshot",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/flights-routes/bangalore-to-goa",
+      "priority": 1,
+      "kind": "flight-corridor",
+      "evidence": "public link",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/flights-routes/bangalore-to-delhi",
+      "priority": 1,
+      "kind": "flight-corridor",
+      "evidence": "public link",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/blog/best-honeymoon-places-in-kerala-for-couples-in-2027",
+      "priority": 2,
+      "kind": "article",
+      "evidence": "public link",
+      "screenshotReviewed": true
+    },
+    {
+      "path": "/blog/best-snow-destinations-in-new-zealand-for-winter-holidays",
+      "priority": 2,
+      "kind": "article",
+      "evidence": "public link",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/blog/kashmir-chillai-kalan-202627-dates-weather-travel-guide",
+      "priority": 2,
+      "kind": "article",
+      "evidence": "public link",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/blog/dev-deepawali-2026-in-varanasi-date-ghats-ganga-aarti",
+      "priority": 2,
+      "kind": "article",
+      "evidence": "public link",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/blog/rajasthan-in-winter-2026-best-places-weather-travel-tips",
+      "priority": 2,
+      "kind": "article",
+      "evidence": "public link",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/blog/kedarnath-kapat-closing-soon-book-your-yatra-before-it-ends",
+      "priority": 2,
+      "kind": "article",
+      "evidence": "public link",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/blog/best-places-to-visit-in-goa-in-november-2026",
+      "priority": 2,
+      "kind": "article",
+      "evidence": "public link",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/blog/diwali-in-varanasi-vs-ayodhya-which-city-should-you-visit",
+      "priority": 2,
+      "kind": "article",
+      "evidence": "public link",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/blog/when-does-snowfall-start-in-manali-best-months-to-visit",
+      "priority": 2,
+      "kind": "article",
+      "evidence": "public link",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/blog/which-indian-destinations-are-best-for-couples",
+      "priority": 2,
+      "kind": "article",
+      "evidence": "public link",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/blog/from-wedding-to-magical-tour-honeymoon-packages-for-couples",
+      "priority": 2,
+      "kind": "article",
+      "evidence": "public link",
+      "screenshotReviewed": false
+    },
+    {
+      "path": "/blog/romance-meets-adventure-malaysia-tour-packages-for-couples",
+      "priority": 2,
+      "kind": "article",
+      "evidence": "public link",
+      "screenshotReviewed": false
+    }
+  ]
+}
