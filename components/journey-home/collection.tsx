@@ -41,11 +41,11 @@ export default function Collection({trips}:{trips:TripCard[]}) {
         <Icon size={22} strokeWidth={1.65} aria-hidden="true"/>{title}
       </button>)}
     </nav>
-    <div className="vh-collection-title">
-      <div><h2 id="vh-cards-title">{active===0?"Our trip picks":interests[active].title}</h2>
+    <div className="vh-collection-title" data-studio-reveal="collection">
+      <div data-reveal-item="0"><h2 id="vh-cards-title">{active===0?"Our trip picks":interests[active].title}</h2>
         <p aria-live="polite">{selection.length} {selection.length===1?"journey":"journeys"} to explore</p>
       </div>
-      <Link className="vh-pill vh-all" href="/holidays">View all <span><Compass size={19} aria-hidden="true"/></span></Link>
+      <Link className="vh-pill vh-all" href="/holidays" data-reveal-item="1">View all <span><Compass size={19} aria-hidden="true"/></span></Link>
     </div>
     <div className="vh-grid">
       {selection.map(trip=><article className="vh-card" key={trip.slug}>

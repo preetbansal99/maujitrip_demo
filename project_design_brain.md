@@ -21,7 +21,7 @@ Add a useful inbound link from the right parent page and a clean return route. A
 
 ## Motion
 - **Shipped:** Page-open hero timing is badge → both headline lines as one → supporting line → search; heading wait 317 ms, rise/fade 617 ms. Menu landscape settles from ~1.075× over ~1.32 s; links arrive in order at 167/250/300/383/450 ms. Carousel image crossfade is ~1.15 s; copy and slide controls stay independent. Use existing patterns before adding variants.
-- **Proposed for the next motion pass, not yet shipped:** Normal native scroll; the landscape or section is already in view, then text rises and fades by logical groups, then CTA or media; use per-element viewport entry and a one-time timed reveal. See [scroll reveal recipe](docs/redesign/SCROLL-REVEALS.md). Do not duplicate page-open animation on every section or simulate scroll smoothing.
+- **Implemented in the scroll-motion update:** Normal native scroll; the landscape or section appears before the copy rises and fades. Home collection heading, benefits, stories, landscape and FAQ intro, plus About copy, use the shared one-time viewport reveal in `components/StudioScrollReveal.tsx`. Use this pattern rather than adding a separate scroll library. See [scroll reveal recipe](docs/redesign/SCROLL-REVEALS.md). Do not duplicate page-open animation on every section or simulate scroll smoothing.
 - Animate opacity and transform. Keep button hit areas and header steady. Gate hover motion to fine pointers; honor reduced motion. No hidden content if scripts fail, and never require motion to read, click, or tab to a control.
 
 ## Definition of done

@@ -1,0 +1,23 @@
+/* Layout, images, and viewport scrolling are independent of the copy reveal. */
+@keyframes studio-copy-rise {
+  from { opacity: 0; transform: translate3d(0, var(--studio-rise, 18px), 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-studio-reveal][data-reveal-state="pending"]:not(:focus-within) > [data-reveal-item] {
+    opacity: 0;
+  }
+  [data-studio-reveal][data-reveal-state="enter"] > [data-reveal-item] {
+    animation: studio-copy-rise var(--studio-duration, 500ms) cubic-bezier(.23, .64, .30, 1)
+      var(--studio-delay, 0ms) backwards;
+  }
+  [data-studio-reveal] > [data-reveal-item="1"] { --studio-delay: 80ms; }
+  [data-studio-reveal] > [data-reveal-item="2"] { --studio-delay: 160ms; }
+  [data-studio-reveal] > [data-reveal-item="3"] { --studio-delay: 240ms; }
+  [data-studio-reveal="landscape"] { --studio-duration: 540ms; --studio-rise: 22px; }
+  [data-studio-reveal="benefits"] { --studio-duration: 420ms; --studio-rise: 12px; }
+  [data-studio-reveal][data-reveal-state="enter"]:focus-within > [data-reveal-item] {
+    animation: none;
+  }
+}

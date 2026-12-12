@@ -289,3 +289,5 @@
 @media (hover:hover) and (pointer:fine) {
  .vh-home .vh-all:hover {color:#fff}
 }
+
+.vh-breathe-copy {display:grid;justify-items:center;gap:24px}
