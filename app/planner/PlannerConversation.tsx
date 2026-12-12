@@ -21,10 +21,10 @@ import { TripSidebar } from "./TripSidebar";
 const scrollBehavior = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
 
 const requestErrors = {
-  not_configured: "AI replies aren’t configured here yet.",
-  rate_limited: "The AI request limit has been reached. Try again later.",
+  not_configured: "AI replies aren’t set up yet.",
+  rate_limited: "The planner has reached a request limit. Please try again later.",
   invalid_request: "Check your message for personal details or try a shorter question.",
-  unavailable: "The AI planner couldn’t reply. Try again in a moment.",
+  unavailable: "The planner couldn’t reply. Please try again in a moment.",
 };
 
 function SuggestedReplies({ chips, send }: { chips: string[]; send: (text: string) => void }) {
@@ -105,7 +105,8 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
     window.history.replaceState(window.history.state, "", url);
   }, [draft, restored, starterDraft]);
   const lastUser = messages.findLastIndex(m => m.role === "user");
-  const interrupted = !loading && lastUser >= 0 && (last?.role === "user" || last?.flaky);
+  const canRetry = messages[lastUser]?.source === "studio-apinex-v1";
+  const interrupted = !loading && canRetry && (last?.role === "user" || last?.flaky);
 
   useEffect(() => () => {
     abortRef.current?.abort();
@@ -249,7 +250,7 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
       // Explicit Stop, switching and deleting a chat invalidate ownership of this request.
       if (abortRef.current !== controller) return;
       // Transport status belongs to the controls, never the saved conversation.
-      setRequestError(controller.signal.aborted ? "The AI planner took too long to reply." :
+      setRequestError(controller.signal.aborted ? "The reply took too long. Please try again." :
         requestErrors[error instanceof StudioLiveError ? error.code : "unavailable"]);
     } finally {
       window.clearTimeout(timer);
@@ -265,7 +266,7 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
     if (!clean || !restored || loading) return;
     if (sensitiveTripText(clean)) { setFeedback(PRIVACY_MESSAGE); return; }
     const user: ThreadMessage = {
-      id: "msg-user-" + crypto.randomUUID(), role: "user", content: clean, before: plannerState,
+      id: "msg-user-" + crypto.randomUUID(), role: "user", content: clean, before: plannerState, source: "studio-apinex-v1",
     };
     const title = lastUser < 0 || /^(?:hey|hello|hi|namaste)[!. ]*$/i.test(current.title)
       ? clean.replace(/\s+/g, " ").slice(0, 72) : current.title;
@@ -275,6 +276,7 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
   function retry() {
     if (loading || lastUser < 0) return;
     const user = messages[lastUser];
+    if (user.source !== "studio-apinex-v1") return;
     // Restore the pre-turn context. Retrying appends neither a duplicate question
     // nor the failed answer. Old notebooks predate checkpoints.
     void ask({
@@ -329,7 +331,7 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
 
   // The old interview state is a snapshot, not a description of subsequent
   // live messages. Do not apply a previous destination, budget or group size.
-  const liveThread = messages.some(message => message.source === "studio-live");
+  const liveThread = messages.some(message => message.source === "studio-live" || message.source === "studio-apinex-v1");
   const planToPrompt = (pkg: Offer) => `Plan ${pkg.durationDays} days in ${pkg.destination}`;
   const place = liveThread ? null :
     plannerState.pendingPlace || plannerState.ideaDestination || plannerState.outlineDestination || plannerState.destination;
@@ -415,7 +417,7 @@ export function PlannerConversation({ scope = "", storageUnavailable = false }: 
                           title={speakingId === msg.id ? "Stop reading" : "Read reply aloud"}>
                           {speakingId === msg.id ? <VolumeX size={17} /> : <Volume2 size={17} />}
                         </button>
-                        {i === messages.length - 1 && !loading && !requestError && messages[lastUser]?.before &&
+                        {i === messages.length - 1 && !loading && !requestError && canRetry && messages[lastUser]?.before &&
                           <button type="button" className="planner-icon" onClick={retry} aria-describedby="planner-data-use"
                             aria-label="Regenerate" title="Regenerate">
                             <RefreshCw size={15} />

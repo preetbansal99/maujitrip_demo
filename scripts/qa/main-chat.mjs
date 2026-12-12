@@ -294,7 +294,7 @@ test("C03: restored account histories are scoped and untrusted source links are 
 test("C04: no external call on initial render, disabled mode, guest, invalid or expired session", async () => {
   const html = renderToStaticMarkup(createElement(Planner));
   assert.match(html, /Describe your trip/);
-  assert.match(html, /OpenRouter/i);
+  assert.match(html, /APInex/i);
   assert.doesNotMatch(html, /Ask the free model|Enable AI/i);
   assert.equal(sends.length, 0);
   cookies.clear();

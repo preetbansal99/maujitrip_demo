@@ -23,7 +23,7 @@ For service pages, use the common [service design rules](docs/redesign/SERVICE-P
 ## Planner design (preview until approved for release)
 - Use the scenic Studio welcome only for an empty chat; keep conversation and itinerary views quiet, with persistent trip context and a reachable message box. Never delay the composer for an entrance animation.
 - Make planning suggestions, published evidence, and sample estimates visually distinguishable. Keep service-to-planner drafts editable and unsent; places with catalogue links but no package data can only get unpriced guidance.
-- **Candidate, live-only chat:** Send and Regenerate use the free router, with the OpenRouter data-use notice before Send. Surface outages with an inline retry status, not a scripted message or a model picker. Old transcripts stay readable and are not forwarded silently. Model text never grants pricing or booking controls.
+- **Candidate, live-only chat:** Send and Regenerate use the pinned free APINex model, with the APINex data-use notice before Send. Surface outages with an inline retry status, not a scripted message or a model picker. Old transcripts stay readable and are not forwarded silently. Model text never grants pricing or booking controls.
 - Follow [the chatbot kit release gate and verification list](docs/redesign/PLANNER-STUDIO.md) before publishing.
 
 ## Motion

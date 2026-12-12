@@ -16,7 +16,7 @@ export interface ThreadMessage {
   role: "user" | "assistant";
   content: string;
   // Both halves of a successful Studio exchange, never a legacy tip or draft.
-  source?: "studio-live";
+  source?: "studio-live" | "studio-apinex-v1";
   before?: Context;
   flaky?: boolean;
   plan?: TripPlan;
@@ -164,8 +164,8 @@ function restoreMessage(m: ThreadMessage): ThreadMessage[] {
   if (sensitiveTripText(content)) return [];
   // Transcript provenance is for selecting recent context, not authorisation.
   // Don't reinstate cards, links or a separate legacy tip as model output.
-  if (m.source === "studio-live" && id !== WELCOME && !m.flaky) {
-    const turn: ThreadMessage = { id, role, content, source: "studio-live" };
+  if ((m.source === "studio-live" || m.source === "studio-apinex-v1") && id !== WELCOME && !m.flaky) {
+    const turn: ThreadMessage = { id, role, content, source: m.source };
     if (role === "user" && m.before) turn.before = context(m.before);
     return [turn];
   }
@@ -260,7 +260,7 @@ function studioRequestBody(history: ThreadMessage[]) {
   for (let i = history.length - 2; i >= 1 && messages.length < 11; i--) {
     const reply = history[i], prompt = history[i - 1];
     if (reply.role !== "assistant" || prompt.role !== "user" || reply.id === WELCOME ||
-        reply.source !== "studio-live" || prompt.source !== "studio-live" || reply.flaky || prompt.flaky ||
+        reply.source !== "studio-apinex-v1" || prompt.source !== "studio-apinex-v1" || reply.flaky || prompt.flaky ||
         !validLiveText(prompt.content, 4000) || !validLiveText(reply.content, 8000)) continue;
     remaining -= prompt.content.length + reply.content.length;
     if (remaining < 0) break;
@@ -284,7 +284,7 @@ export async function requestStudioLiveReply(chat: ChatSession, signal: AbortSig
     signal.throwIfAborted();
     const response = await fetch("/api/ai/planner-live", {
       method: "POST", signal, redirect: "error", cache: "no-store",
-      headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+      headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID(), "X-Planner-Contract": "apinex-v1" },
       body: studioRequestBody(chat.messages),
     });
     if (!response.headers.get("content-type")?.includes("application/json")) throw new StudioLiveError("unavailable");
@@ -299,8 +299,8 @@ export async function requestStudioLiveReply(chat: ChatSession, signal: AbortSig
     const user = chat.messages[chat.messages.length - 1];
     return {
       ...chat, chips: [],
-      messages: [...chat.messages.slice(0, -1), { ...user, source: "studio-live" },
-        { id: "msg-reply-" + crypto.randomUUID(), role: "assistant", content: data.reply.trim(), source: "studio-live" }],
+      messages: [...chat.messages.slice(0, -1), { ...user, source: "studio-apinex-v1" },
+        { id: "msg-reply-" + crypto.randomUUID(), role: "assistant", content: data.reply.trim(), source: "studio-apinex-v1" }],
     };
   } catch (error) {
     signal.throwIfAborted();

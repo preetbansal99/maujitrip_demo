@@ -69,7 +69,10 @@ function composer(doc) {
   for (const node of [field, send]) {
     assert.ok(node.getAttribute("aria-describedby")?.split(" ").includes(note.id));
   }
-  assert.match(note.structuredText, /OpenRouter/i);
+  assert.match(note.structuredText, /APInex/i);
+  assert.doesNotMatch(note.structuredText, /OpenRouter/i);
+  const ideas = one(main, 'dialog[aria-describedby="trip-ideas-data-use"]');
+  assert.match(one(ideas, "#trip-ideas-data-use").structuredText, /recent messages.*APInex/i);
   assert.match(note.structuredText, /recent (?:chat|messages|conversation|turns)/i);
   assert.doesNotMatch(note.structuredText, /only your destination/i);
   assert.doesNotMatch(main.structuredText, /ask the free model|choose a model|enable ai|select a model/i);
@@ -110,7 +113,7 @@ function itinerary(chat, days) {
   assert.equal(main.querySelector(".planner-scene"), null);
   const log = one(main, '[role=log][aria-label="Trip conversation"]');
   one(main, 'button[aria-label="Jump to latest"]');
-  one(log, 'button[aria-label="Regenerate"]');
+  assert.equal(log.querySelector('button[aria-label="Regenerate"]'), null, "Do not replay legacy turns to APInex");
   const reply = log.querySelectorAll("article").at(-1);
   one(reply, 'button[aria-label="Copy reply"]');
   one(reply, 'button[aria-label="Read reply aloud"]');
@@ -142,6 +145,25 @@ test("Bali: a real cap shows the calculated estimate and Save only with the pric
   assert.ok(text.includes(estimatedTotalInr.toLocaleString("en-IN")));
   assert.match(text, /save trip/i);
   assert.doesNotMatch(text, /no budget cap applied|5D\/4N/i);
+});
+
+test("Regenerate and Retry remain available on APInex turns only, never old saved prompts", () => {
+  for (const source of ["studio-live", "studio-apinex-v1"]) {
+    const chat = freshSession();
+    chat.messages.push({ id: crypto.randomUUID(), role: "user", content: "Bali", before: chat.plannerState, source });
+    const current = source === "studio-apinex-v1";
+    const stopped = composer(screen(chat)).main;
+    assert.equal(stopped.structuredText.includes("Retry message"), current);
+    chat.messages.push({ id: crypto.randomUUID(), role: "assistant", content: "Start in Ubud.", source });
+    const { main } = composer(screen(chat));
+    const reply = one(main, 'article[data-role="assistant"]');
+    assert.match(reply.structuredText, /Start in Ubud/);
+    assert.match(reply.structuredText, /AI-generated trip advice/);
+    assert.equal(main.structuredText.includes("Retry message"), false);
+    const regenerate = reply.querySelector('button[aria-label="Regenerate"]');
+    assert.equal(!!regenerate, current);
+    if (current) assert.equal(regenerate.getAttribute("aria-describedby"), "planner-data-use");
+  }
 });
 
 test("A simulated provider tip is plain text exactly once; only reviewed local sources become links", () => {

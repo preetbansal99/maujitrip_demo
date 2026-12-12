@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { randomUUID } from "node:crypto";
 import { sensitiveTripText } from "@/lib/ai/chat-privacy";
 import { buildLiveChatMessages } from "@/lib/ai/live-chat-context";
-import { liveChatConfigured, requestLiveChat } from "@/lib/ai/live-chat-provider";
+import { liveChatConfigured, requestLiveChat } from "@/lib/ai/apinex-transport";
 import { digest } from "@/lib/server/demo-auth";
 import { json } from "@/lib/server/http";
 import { liveChatOwner } from "@/lib/server/live-chat-owner";
@@ -82,6 +82,9 @@ function guestBucket(req: Request) {
 export async function POST(req: Request) {
   if (req.method !== "POST" || req.headers.get("origin") !== new URL(req.url).origin)
     return invalid(403);
+  // Cached clients disclosed a different provider. Do not forward their history.
+  if (req.headers.get("x-planner-contract") !== "apinex-v1")
+    return json({ error: "client_outdated" }, 409);
   if (req.signal.aborted) return unavailable(499);
   const requestId = req.headers.get("idempotency-key") ?? randomUUID();
   if (!validRequestId(requestId)) return invalid();

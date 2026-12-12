@@ -198,7 +198,7 @@ await test("follow-ups keep the route and do not duplicate a quote, claim a book
   assert.equal(session.plannerState.budgetInr, 45000);
 });
 
-await test("interrupted request: retry is visible, replay preserves one user turn", async () => {
+await test("legacy interruption: no APInex retry, direct legacy replay preserves one user turn", async () => {
   const session = thread("chat-retry", "Goa");
   offline = true;
   try { await assert.rejects(send(session, prompt)); }
@@ -208,7 +208,7 @@ await test("interrupted request: retry is visible, replay preserves one user tur
     { id: "a1", role: "assistant", content: "Try again.", flaky: true },
   );
   const markup = restored([session]);
-  assert.match(markup, /Retry message/);
+  assert.doesNotMatch(markup, /Retry message|aria-label="Regenerate"/);
   assert.equal(markup.match(/data-role="user"/g)?.length, 1);
   assert.ok(markup.includes(prompt));
   const replay = await requestReply({ ...session, messages: session.messages.slice(0, -1) }, new AbortController().signal);

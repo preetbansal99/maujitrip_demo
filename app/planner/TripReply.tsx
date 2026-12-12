@@ -196,7 +196,7 @@ function BudgetCheck({ budget, content }: {
 }
 
 export function TripReply({ msg, onSend, loading, planToPrompt }: ReplyProps) {
-  if (msg.source === "studio-live") return (
+  if (msg.source === "studio-live" || msg.source === "studio-apinex-v1") return (
     <div className="trip-reply">
       <div className="planner-response">{renderFormattedText(msg.content, false)}</div>
       <small className="planner-local-note">AI-generated trip advice · Verify before booking.</small>
@@ -257,7 +257,7 @@ export function TripReply({ msg, onSend, loading, planToPrompt }: ReplyProps) {
               </div>
               <div className="trip-reply__rate">
                 <span>{inr(pkg.pricePerPerson)}/person</span>
-                <button type="button" disabled={loading} onClick={() => onSend(planToPrompt(pkg))}
+                <button type="button" disabled={loading} aria-describedby="planner-data-use" onClick={() => onSend(planToPrompt(pkg))}
                   aria-label={"Plan it: " + pkg.title}>Plan it</button>
               </div>
             </li>

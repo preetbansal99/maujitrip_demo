@@ -64,18 +64,21 @@ turn errors into bot messages. The legacy API remains for the old demo and
 its regression coverage, not as a fallback for Studio.
 
 - The browser shows the data-use notice before Send. The transient request
-  contains the current travel message and a bounded recent AI conversation,
-  not prior scripted exchanges, account details or saved preferences. No
+  contains the current travel message and bounded recent APINex exchanges,
+  not replies saved under OpenRouter, scripted exchanges, account details or
+  saved preferences. Cached clients without the current provider contract are
+  rejected before charging quota or forwarding data. No
   model call on page load or history restore. Common contact and secret
   patterns are screened; this is not comprehensive PII detection.
-- The server uses the secret `openrouter-api-key` and only `openrouter/free`
-  ([routing reference](https://openrouter.ai/docs/guides/routing/routers/free-router)).
+- The server reads only the Sites secret `apinex` for Studio and calls only
+  [`free/deepseek-v4.1-flash`](https://apinex.bond/models/free-deepseek-v4-1-flash)
+  at APINex’s pinned chat endpoint. Do not add any paid fallback or top-up.
   The free service has capacity limits; an unavailable response is an app
   status with explicit retry, never a paid model or scripted assistant reply.
 - Public catalogue examples are reference context only. Generated text
   cannot attach offers, authorize prices, write to accounts, contact a
   supplier or make a booking. Links in model output do not become actions.
-- Studio secret metadata now confirms the named secret exists. Local preview
+- Confirm `apinex` is marked Secret in Sites before publication. Local preview
   and intercepted provider tests do not verify the deployed key or live reply.
   Before release, review the new provider data flow and the privacy disclosure.
   After approval, verify a real response to a synthetic test prompt from the

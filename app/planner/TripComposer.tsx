@@ -119,7 +119,7 @@ export function TripComposer({ ready = true, onEdit, loading, starter, placehold
         </button>
       )}
     </form>
-    <p className="planner-data-use" id="planner-data-use">OpenRouter and its AI providers receive recent messages to answer you. Leave out personal details.</p>
+    <p className="planner-data-use" id="planner-data-use">APInex and its AI providers use recent messages from this chat to reply. Leave out personal details.</p>
     {error && <p role="alert" id="planner-input-error">{error}</p>}
     {starter && (
       <div className="planner-chips planner-starters" role="group" aria-label="Choose a destination">
@@ -135,7 +135,7 @@ export function TripComposer({ ready = true, onEdit, loading, starter, placehold
         </button>
       </div>
     )}
-    <dialog ref={tools} className="planner-dialog planner-ideas" aria-labelledby="trip-ideas-title"
+    <dialog ref={tools} className="planner-dialog planner-ideas" aria-labelledby="trip-ideas-title" aria-describedby="trip-ideas-data-use"
       onClick={e => { if (e.target === e.currentTarget) tools.current?.close(); }}>
       <div>
         <div className="planner-tool-head">
@@ -144,7 +144,7 @@ export function TripComposer({ ready = true, onEdit, loading, starter, placehold
             <X size={19} />
           </button>
         </div>
-        <p>Choosing a place or a sample trip sends it and recent messages to OpenRouter and its AI providers.</p>
+        <p id="trip-ideas-data-use">Choosing an option sends it and recent messages from this chat to APInex and its AI providers.</p>
         <div className="planner-chips">
           {INTERVIEW_CHIPS.destination.map(place =>
             <button type="button" className="planner-chip" key={place} onClick={() => choose(place)}>{place}</button>
