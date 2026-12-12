@@ -1,0 +1,225 @@
+/* Search is a single form over the photo; controls wrap as a unit at tablet width. */
+.mt-width { width:min(94%,1460px); margin-inline:auto; color:#023341 }
+.mt-nav { align-items:center; font-size:clamp(13px,1.05vw,17px); font-weight:500 }
+.mt-nav>a,.mt-nav>div { padding-inline:clamp(9px,1.12vw,20px); line-height:1.25; white-space:nowrap }
+.mt-nav>a { border-right:1px solid #dce0e1 }
+.mt-nav [aria-current],.mt-nav a:hover,.mt-nav button:hover { color:#cf4007 }
+.mt-nav button,.mt-hero button,.mt-width button,.mt-field,.mt-field select,.mt-fare,.mt-fare select { cursor:pointer }
+.mt-menu { display:grid; grid-template-columns:repeat(4,1fr); position:absolute; z-index:2; padding:26px; top:calc(100% + 5px); left:50%; transform:translateX(-50%); width:min(900px,90vw); background:white; box-shadow:0 10px 34px #02334126; border-radius:18px }
+.mt-menu b,.mt-menu a { display:block; padding:9px 12px }
+.mt-menu b { color:#aa370a; font-size:15px }
+.mt-menu a { font-size:14px; border-radius:9px }
+.mt-menu a:hover { background:#f4f6f6 }
+.mt-hero { margin-top:20px; position:relative; z-index:3; margin-bottom:72px }
+.mt-hero-img { width:100%; aspect-ratio:3.56; min-height:305px; object-fit:cover; border-radius:24px; background:#dde9e7 }
+.mt-glass { position:relative; margin:-112px auto 0; width:96%; background:linear-gradient(#ffffffbf,#fffffff7 75%); border:1px solid #fffe; border-radius:24px; box-shadow:0 10px 28px #0233411a; backdrop-filter:blur(22px); padding:16px 20px 33px }
+.mt-tabs,.mt-triptype,.mt-searchline,.mt-pair,.mt-field>span,.mt-submit,.mt-counter,.mt-fare,.mt-category-tabs,.mt-routes a,.mt-routes span { display:flex; align-items:center }
+.mt-tabs,.mt-fare { position:absolute; left:50%; transform:translateX(-50%); gap:10px }
+.mt-tabs { top:-22px }
+.mt-tabs a { display:flex; align-items:center; gap:8px; font-weight:600; font-size:15px; padding:12px 25px; background:white; color:#133c46; box-shadow:0 4px 14px #00394014; border-radius:100px; transition:background-color .16s,color .16s }
+.mt-tabs a[aria-current],.mt-tabs a:hover,.mt-submit,.mt-fare { background:#023341; color:white }
+.mt-triptype { width:max-content; border-radius:30px; background:#023341; padding:3px; gap:4px; color:white; font-size:13px; font-weight:500; margin-bottom:12px }
+.mt-triptype label { padding:6px 12px; display:flex; gap:5px; align-items:center; cursor:pointer; border-radius:100px }
+.mt-triptype label:has(:checked) { background:white; color:#023341 }
+.mt-triptype input { accent-color:#df4600 }
+.mt-searchline { gap:9px; align-items:stretch; width:100% }
+.mt-pair { position:relative; gap:8px; flex:2.9; align-items:stretch; min-width:0 }
+.mt-field,.mt-party,.mt-searchline>.mt-submit { flex:1; min-width:0 }
+.mt-party { position:relative; flex:1.2 }
+.mt-field { display:flex; flex-direction:column; justify-content:center; position:relative; background:#fff; border:1px solid #cdd6d8; width:100%; height:100%; padding:9px 13px; min-height:76px; border-radius:14px; text-align:left; transition:border-color .2s }
+.mt-field:hover,.mt-field:focus-within { border-color:#11768b }
+.mt-field:focus-within { outline:2px solid #11768b50; outline-offset:1px }
+.mt-pair .mt-field:first-child { padding-right:23px }
+.mt-pair .mt-field:last-child { padding-left:25px }
+.mt-field>span,.mt-field>small { font-size:12px; color:#52636b; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; gap:6px; line-height:18px }
+.mt-field>strong,.mt-field>input:not([type=date]) { font-size:clamp(16px,1.4vw,21px); color:#023341; font-weight:700; line-height:1.36; width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; outline:none; letter-spacing:-.035em }
+.mt-field input::-webkit-calendar-picker-indicator { opacity:0 }
+.mt-date INPUT { position:absolute; inset:0; width:100%; height:100%; cursor:pointer; opacity:0 }
+.mt-swap,.mt-pan,.mt-counter button { display:grid; place-items:center; border-radius:50%; color:#023341; background:white; border:1px solid #dce4e7; box-shadow:0 2px 6px #00394017 }
+.mt-swap { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:1; width:36px; height:36px }
+.mt-swap svg { transition:transform .24s }
+.mt-swap:hover svg { transform:rotate(180deg) }
+.mt-submit { border:none; font-size:17px; font-weight:600; border-radius:15px; justify-content:center; gap:7px; min-height:46px; padding:12px 15px; transition:background-color .18s }
+.mt-searchline>.mt-submit { flex:.8; min-width:112px }
+.mt-submit:hover { background:#065469 }
+.mt-fare { bottom:-19px; font-size:13px; border-radius:40px; padding:5px 6px 5px 16px; white-space:nowrap; font-weight:500 }
+.mt-fare select { color:#023341; background:white; border-radius:25px; padding:4px 9px; font-weight:600 }
+.mt-party-pop { position:absolute; right:0; top:calc(100% + 6px); z-index:4; color:#023341; width:316px; max-width:calc(100vw - 24px); padding:17px; background:white; font-size:14px; border-radius:16px; box-shadow:0 8px 35px #02334130; border:1px solid #eee }
+.mt-counter { gap:7px; padding-top:8px }
+.mt-counter span { margin-right:auto }
+.mt-counter output { font-weight:700; width:20px; text-align:center }
+.mt-counter button { width:36px; height:36px }
+.mt-counter button:disabled { opacity:.34; cursor:default }
+.mt-title { text-align:center; font-size:clamp(25px,2.18vw,38px); font-weight:750; letter-spacing:-.035em; line-height:1.15 }
+.mt-title:after { content:""; display:block; width:48px; height:3px; background:#f45113; margin:11px auto 24px; border-radius:6px }
+.mt-category-tabs { justify-content:center; flex-wrap:wrap; gap:8px; margin:16px 0 21px }
+.mt-category-tabs button,.mt-choices a { display:inline-flex; justify-content:center; align-items:center; min-height:40px; border-radius:32px; padding:8px 22px; border:1px solid #cfd8db; font-size:14px; text-transform:capitalize; background:white; color:#023341; font-weight:600 }
+.mt-category-tabs button[aria-pressed=true],.mt-category-tabs button:hover,.mt-choices a:hover,.mt-choices a[aria-current] { color:white; background:#023341; border-color:#023341 }
+.mt-strip { display:flex; gap:16px; overflow:auto; scroll-snap-type:x mandatory }
+.mt-strip article { flex:0 0 calc((100% - 48px)/4); scroll-snap-align:start; position:relative; overflow:hidden; border-radius:18px; color:white; background:#073c4b; min-height:178px; display:flex; align-items:center }
+.mt-strip img,.mt-themes img { position:absolute; inset:0; height:100%; width:100%; object-fit:cover; transition:transform .4s }
+.mt-strip img { left:auto; width:55%; mask-image:linear-gradient(to right,transparent,#000 85%) }
+.mt-strip article:nth-child(2n) { background:#74330f }
+.mt-strip article:nth-child(3n) { background:#153c65 }
+.mt-strip article:nth-child(4n) { background:#3a335e }
+.mt-strip article>div { z-index:1; padding:18px 16px; width:76%; text-shadow:0 1px 3px #0004 }
+.mt-strip small { font-size:11px; text-transform:uppercase; letter-spacing:.09em }
+.mt-strip h3 { font-size:21px; font-weight:700; line-height:1.12; margin-block:6px }
+.mt-strip p { font-size:12px; margin-top:4px; line-height:1.45 }
+.mt-pan { position:absolute; top:50%; width:38px; height:38px; transform:translateY(-50%); z-index:2 }
+.mt-prev { left:-16px } .mt-next { right:-16px }
+.mt-pan:hover,.mt-swap:hover,.mt-counter button:not(:disabled):hover { background:#e4f2f3 }
+.mt-routes,.mt-themes { margin-top:58px }
+.mt-routes { background:url('/images/world-all.png') no-repeat center/contain; padding:22px 3% }
+.mt-routes a { padding:19px 3px; gap:10px; font-weight:600; border-bottom:1px solid #093c501f }
+.mt-routes a:hover { color:#b03904 }
+.mt-routes span { gap:8px }
+.mt-routes a>svg { color:#d63f00 }
+.mt-routes small { color:#5d6a73; margin-left:auto; font-size:12px; font-weight:normal }
+.mt-themes a { position:relative; min-height:213px; aspect-ratio:.73; display:flex; align-items:end; overflow:hidden; border-radius:21px; color:white; background:#023341 }
+.mt-themes a:hover img { transform:scale(1.055) }
+.mt-themes span { position:relative; width:100%; background:linear-gradient(transparent,#021d28df); padding:50px 35px 18px 15px; font-size:13px }
+.mt-themes b { display:block; font-size:19px; line-height:1.1; margin-bottom:5px }
+.mt-themes i { position:absolute; right:-1px; bottom:-1px; padding:6px; background:white; border-top-left-radius:30px }
+.mt-themes svg { width:32px; height:32px; padding:6px; border-radius:50%; color:white; background:#023341 }
+@media(max-width:1150px) {
+  .mt-tabs a { padding:11px 20px }
+  .mt-strip article { flex-basis:calc((100% - 32px)/3) }
+  .mt-glass { padding-inline:14px }
+  .mt-field { padding-inline:9px }
+  .mt-searchline { gap:6px }
+}
+@media(max-width:1023px) {
+  .mt-width { width:94% }
+  .mt-glass { margin-top:-72px; padding-top:39px }
+  .mt-searchline { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .mt-pair { grid-column:1/-1 }
+  .mt-hero-img { min-height:236px }
+  .mt-strip article { flex-basis:calc((100% - 16px)/2) }
+  .mt-routes { padding-inline:0 }
+}
+@media(max-width:680px) {
+  .mt-hero { margin-top:11px; margin-bottom:56px }
+  .mt-hero-img { min-height:178px; border-radius:16px }
+  .mt-glass { padding:32px 9px 29px; width:97%; margin-top:-43px; border-radius:17px }
+  .mt-tabs { gap:4px; top:-25px; width:96%; justify-content:center }
+  .mt-tabs a { font-size:12px; flex-direction:column; gap:1px; padding:7px 0; width:25%; max-width:93px; border-radius:13px }
+  .mt-searchline { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .mt-triptype { font-size:12px; margin:4px auto 10px }
+  .mt-party { position:static }
+  .mt-party-pop { top:auto; right:auto; left:50%; transform:translateX(-50%); margin-top:6px }
+  .mt-field>span,.mt-field>small { font-size:11px }
+  .mt-field>input { font-size:16px }
+  .mt-strip article { flex-basis:88%; min-height:156px }
+  .mt-pan { width:32px; height:32px }
+  .mt-prev { left:-7px } .mt-next { right:-7px }
+  .mt-themes b { font-size:16px }
+  .mt-themes span { padding-inline:10px 36px; font-size:12px }
+  .mt-counter button { width:42px; height:42px }
+  .mt-offers,.mt-routes,.mt-themes { margin-top:34px }
+}
+@media(max-width:380px) {
+  .mt-width>a:first-child span { display:none }
+  .mt-themes i { bottom:auto; top:7px; right:7px; padding:2px; border-radius:50% }
+  .mt-themes span { padding-right:8px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .mt-width * { transition:none!important; animation:none!important }
+}
+.mt-scenic { display:flex; position:relative; flex-direction:column; align-items:center; justify-content:center; min-height:360px; padding:50px 20px; color:white; background-size:cover; background-position:center; background-color:#164752 }
+.mt-scenic h1,.mt-holidays h1 { text-align:center; font-size:clamp(33px,4vw,58px); letter-spacing:-.045em; font-weight:740; line-height:1.05; max-width:90%; text-wrap:balance }
+.mt-scenic h1 { text-shadow:0 1px 14px #092b3ba6 }
+.mt-flight-cover { background-image:linear-gradient(#082c4390,#082c431c),url('/images/trips/flight-cover.webp'); padding-bottom:125px; min-height:320px }
+.mt-hotels { background-image:linear-gradient(#05232d75,#05232da8),url('/images/trips/hotel-cover.webp'); min-height:440px }
+.mt-hotels .mt-category-tabs { margin:24px auto }
+.mt-hotels .mt-category-tabs button { cursor:pointer; border-color:#fffc; color:#fff; background:#001d2933 }
+.mt-hotels .mt-category-tabs button[aria-pressed=true],.mt-hotels .mt-category-tabs button:hover { background:#fff; color:#023341 }
+.mt-buses { background-image:linear-gradient(#07273a66,#001e2ca6),url('/images/trips/bus-cover.webp'); margin-top:22px; border-radius:24px; gap:35px }
+.mt-servicebar { display:flex; align-items:center; width:min(92%,880px); border-radius:60px; padding:7px 10px 7px 18px; background:white; box-shadow:0 4px 27px #002a3929; color:#023341; gap:6px }
+.mt-servicebar .mt-field { min-height:64px; padding-block:2px; border:none; height:auto }
+.mt-servicebar .mt-field strong,.mt-servicebar .mt-field>input:not([type=date]) { font-size:17px }
+.mt-servicebar>.mt-stay-place { flex:1.6 }
+.mt-servicebar>.mt-field:not(.mt-stay-place),.mt-servicebar>.mt-party { border-left:1px solid #e1e5e7; border-radius:0 }
+.mt-servicebar>.mt-party .mt-field { border-radius:0 30px 30px 0 }
+.mt-servicebar .mt-submit { cursor:pointer; border-radius:32px; padding:17px 25px }
+.mt-hotels .mt-submit,.mt-holidays .mt-submit { background:#da4002 }
+.mt-hotels .mt-submit:hover,.mt-holidays .mt-submit:hover { background:#b63600 }
+.mt-hotels .mt-servicebar>.mt-submit:disabled { background:#596870; cursor:not-allowed }
+.mt-holidays { background:#fff7ee; padding:48px 0 }
+.mt-holidays>.mt-width { display:flex; justify-content:space-around; align-items:center; gap:5% }
+.mt-holidays>.mt-width>div:first-child { width:min(100%,660px) }
+.mt-holidays h1 { text-align:left; font-size:clamp(42px,5.2vw,82px) }
+.mt-holidays em { color:#d64203; font-family:Georgia,serif; font-weight:400 }
+.mt-holidays form { margin-block:28px; padding:7px 7px 7px 24px; background:white; border-radius:40px; display:flex; box-shadow:0 4px 22px #02334115; border:1px solid #02334113; color:#023341 }
+.mt-holidays form input { flex:1; min-width:0 }
+.mt-holidays form button { border-radius:36px; padding-inline:22px }
+.mt-choices { display:flex; gap:8px; flex-wrap:wrap }
+.mt-choices a { padding:6px 16px }
+.mt-condensed { background-position:center; background-size:cover; padding-block:39px }
+.mt-condensed>.mt-width { color:white }
+.mt-condensed>.mt-width>div:first-child { width:min(100%,845px); text-align:center }
+.mt-condensed h1 { margin-inline:auto; font-size:clamp(30px,3.8vw,48px); text-align:center }
+.mt-condensed form { max-width:595px; margin:22px auto }
+.mt-condensed .mt-choices { justify-content:center }
+.mt-condensed .mt-choices a[aria-current] { background:#bd3700; border-color:#bd3700 }
+.mt-portrait { width:min(34%,340px); flex-shrink:0 }
+.mt-portrait a { display:block; position:relative; overflow:hidden; border-radius:170px 170px 24px 24px; animation:fadeInBackdrop .4s ease }
+.mt-portrait a img { width:100%; aspect-ratio:4 / 5; object-fit:cover }
+.mt-portrait span { font-size:21px; font-weight:600; color:white; padding:45px 16px 16px; position:absolute; inset:auto 0 0; text-align:center; background:linear-gradient(transparent,#021d28da) }
+.mt-portrait>div { display:flex; justify-content:center }
+.mt-portrait button { padding:12px 6px }
+.mt-portrait button:after { content:""; display:block; height:8px; width:8px; border-radius:10px; background:#02334144; transition:width .22s }
+.mt-portrait button[aria-pressed=true]:after { width:25px; background:#023341 }
+.mt-package-grid { display:grid; grid-template-columns:235px minmax(0,1fr); align-items:start; gap:22px; margin-top:23px; color:#023341 }
+.mt-package-grid aside { background:white; border-radius:18px; border:1px solid #d9e1e3; padding:18px }
+.mt-package-grid aside label { display:block; padding-top:16px; margin-top:16px; border-top:1px solid #e6eef0; font-size:14px; font-weight:600 }
+.mt-package-grid aside input,.mt-package-grid aside select { width:100%; display:block; margin-top:9px; accent-color:#023341 }
+.mt-package-grid aside select { padding:9px; border-radius:12px; background:#f1f6f8; font-weight:400 }
+.mt-package-grid aside option { max-width:250px }
+@media(max-width:930px) {
+  .mt-package-grid { grid-template-columns:100% }
+  .mt-package-grid aside { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:12px }
+  .mt-package-grid aside div { grid-column:1/-1 }
+  .mt-hotels .mt-submit span { display:none }
+  .mt-hotels .mt-submit { padding:16px }
+  .mt-servicebar { width:99%; padding:6px }
+  .mt-scenic { padding-inline:12px }
+}
+@media(max-width:680px) {
+  .mt-servicebar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:20px; position:relative; padding:10px }
+  .mt-hotels .mt-servicebar>.mt-stay-place { grid-column:1/-1 }
+  .mt-hotels .mt-submit span { display:inline }
+  .mt-hotels .mt-category-tabs button { padding:8px 13px; font-size:13px }
+  .mt-servicebar>.mt-field:not(.mt-stay-place),.mt-servicebar>.mt-party { border:none }
+  .mt-servicebar .mt-field,.mt-servicebar>.mt-party .mt-field { border-radius:12px; background:#f4f7f8 }
+  .mt-servicebar .mt-field strong,.mt-servicebar .mt-field>input:not([type=date]) { font-size:16px }
+  .mt-scenic { padding-block:34px }
+  .mt-flight-cover { min-height:182px; padding-bottom:62px }
+  .mt-holidays>.mt-width { flex-direction:column; gap:25px }
+  .mt-holidays h1 { text-align:center; margin-inline:auto }
+  .mt-holidays .mt-choices { justify-content:center }
+  .mt-holidays form { padding-left:14px }
+  .mt-holidays form button span { display:none }
+  .mt-holidays form button { padding-inline:14px }
+  .mt-portrait { width:min(62%,240px) }
+}
+.mt-about { background-image:linear-gradient(90deg,#00313f,#0325317a 50%,#00313f),url('/images/trips/hotel-cover.webp') }
+.mt-policy { display:grid; grid-template-columns:260px minmax(0,1fr); gap:25px; color:#023341 }
+.mt-policy aside nav { position:sticky; top:80px; background:white; border-radius:16px; padding:22px }
+.mt-policy aside a { font-size:14px; display:block; border-top:1px solid #e3e8e9; padding-top:12px; margin-top:12px }
+.mt-policy aside a:hover { color:#b73902 }
+.mt-pictures { display:grid; grid-template-columns:2fr 1fr 1fr; grid-template-rows:repeat(2,minmax(0,1fr)); height:clamp(205px,33vw,420px); overflow:hidden; border-radius:24px; gap:6px }
+.mt-pictures button { position:relative; cursor:pointer; overflow:hidden }
+.mt-pictures button:first-child { grid-row:span 2 }
+.mt-pictures button:nth-child(2) { grid-column:span 2 }
+.mt-pictures img { width:100%; height:100%; object-fit:cover; transition:transform .3s }
+.mt-pictures button:hover img { transform:scale(1.05) }
+.mt-pictures span { position:absolute; inset:0; display:grid; place-items:center; color:white; background:#0124337d; font-size:clamp(14px,2vw,22px); font-weight:650 }
+.mt-slides[open] { display:flex; padding:39px 8px 12px; gap:8px; align-items:center; margin:auto; border-radius:18px; background:#052936 }
+.mt-slides::backdrop { background:#041c29bd }
+.mt-slides img { width:min(590px,60vw); max-height:70vh; object-fit:contain }
+.mt-slides button { cursor:pointer; display:grid; width:38px; height:38px; background:white; place-items:center; border-radius:50% }
+@media(max-width:730px) {
+  .mt-policy { grid-template-columns:100% }
+  .mt-pictures { grid-template-columns:1.4fr 1fr 1fr; gap:3px }
+}

@@ -1,0 +1,357 @@
+/* One route sheet. All three services keep native form submission and date pickers. */
+.ticket-scene {
+  --ticket-ink:#17322c;
+  --ticket-accent:#a64226;
+  --ticket-line:#d8d9cd;
+  --ticket-inset:clamp(1rem,2.5vw,2rem);
+  --ticket-width:min(calc(100% - 4rem),76rem);
+  --ticket-overlap:5rem;
+  --ticket-ease:cubic-bezier(.2,.75,.25,1);
+  background:none;
+  position:relative;
+  z-index:3;
+  color:var(--ticket-ink);
+  margin:0 0 3rem;
+  min-height:0;
+}
+.ticket-scene.mt-hotels {background:none;min-height:0}
+.ticket-picture {
+  display:grid;
+  align-items:center;
+  background:#17322c;
+  color:#fffdf5;
+  position:relative;
+  isolation:isolate;
+  min-height:clamp(17rem,23vw,23rem);
+  padding:2.5rem 0 calc(var(--ticket-overlap) + 2.5rem);
+}
+.flight-home .ticket-picture {min-height:clamp(21rem,28vw,29rem)}
+.ticket-picture img,.ticket-picture::after {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-1;
+  object-fit:cover;
+  object-position:50% 54%;
+}
+.ticket-picture::after {
+  content:"";
+  background:linear-gradient(90deg,#091e1ed9 0%,#13211e65 43%,#181f1615 70%,#151d1b47),
+             linear-gradient(0deg,#0b1917a1,transparent 60%);
+}
+.ticket-intro {
+  width:var(--ticket-width);
+  margin:auto;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:1rem;
+}
+.ticket-scene .ticket-intro h1 {
+  font:normal clamp(3rem,5.6vw,5.75rem)/1.04 var(--mt-premium-serif,Georgia,serif);
+  letter-spacing:-.048em;
+  text-wrap:balance;
+  text-shadow:0 1px 4px #072a2420;
+  color:inherit;
+}
+.ticket-intro em {font-weight:normal}
+.ticket-intro p {
+  display:flex;
+  align-items:center;
+  gap:.375rem;
+  font-size:.8125rem;
+  font-weight:500;
+  line-height:1.5;
+  padding-bottom:.5rem;
+  text-shadow:0 1px 4px #111;
+}
+.ticket-scene .ticket {
+  position:relative;
+  margin:calc(-1 * var(--ticket-overlap)) auto 0;
+  width:var(--ticket-width);
+  padding:0 var(--ticket-inset) 1.5rem;
+  border-radius:1rem;
+  color:var(--ticket-ink);
+  background:#fffefa;
+  border:1px solid #17322c1f;
+  box-shadow:0 12px 32px -18px #17322c34;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.ticket-bar,.ticket-modes,.ticket-types,.ticket-fares,.ticket-submit,.ticket-counter,.ticket-field>span {
+  display:flex;
+  align-items:center;
+}
+.ticket-bar {justify-content:space-between;gap:1.25rem;border-bottom:1px solid var(--ticket-line)}
+.ticket-modes {gap:clamp(1rem,2.4vw,2rem)}
+.ticket-modes>* {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  min-height:4rem;
+  font-size:.9375rem;
+  font-weight:550;
+  color:#465b55;
+}
+.ticket-modes>*::after {
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:-1px;
+  height:2px;
+  background:currentColor;
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform 175ms var(--ticket-ease);
+}
+.ticket-modes :is([aria-pressed=true],[aria-current=page]) {color:var(--ticket-accent)}
+.ticket-modes :is([aria-pressed=true],[aria-current=page],:focus-visible)::after {transform:none}
+.ticket-types,.ticket-fares {border:0;padding:0;gap:1.25rem;flex-wrap:wrap}
+.ticket-types label,.ticket-fares label {
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  min-height:2.75rem;
+  color:#4b5c55;
+  font-size:.875rem;
+  line-height:1.3;
+}
+.ticket-fares {margin-top:.375rem;margin-bottom:-.75rem}
+.ticket-types label:has(:checked),.ticket-fares label:has(:checked) {color:var(--ticket-ink);font-weight:600}
+.ticket input[type=radio] {width:1rem;height:1rem;accent-color:var(--ticket-accent)}
+.ticket-line {
+  margin-top:1.25rem;
+  display:grid;
+  grid-template-columns:minmax(0,3.05fr) repeat(2,minmax(0,1fr)) minmax(0,1.15fr) max-content;
+  align-items:stretch;
+  font-variant-numeric:tabular-nums;
+}
+.ticket-pair {position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ticket-pair,.ticket-airport,.ticket-party {min-width:0}
+.ticket-airport,.ticket-party {position:relative}
+.ticket-field {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  text-align:left;
+  justify-content:center;
+  position:relative;
+  min-width:0;
+  width:100%;
+  height:100%;
+  min-height:5.25rem;
+  gap:.125rem;
+  padding:.375rem clamp(.625rem,1.15vw,1rem);
+  background:transparent;
+  transition:background-color 130ms ease;
+}
+.ticket-field>span {
+  color:#4c5d54;
+  font-size:.8125rem;
+  line-height:1.4;
+  font-weight:500;
+  gap:.25rem;
+  justify-content:space-between;
+}
+.ticket-field>strong,.ticket-field>input:not([type=date]) {
+  font-size:clamp(1rem,1.32vw,1.1875rem);
+  font-weight:600;
+  line-height:1.45;
+  letter-spacing:-.03em;
+  color:inherit;
+  width:100%;
+  min-width:0;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  overflow:hidden;
+  outline:none;
+}
+.ticket-field>input:not([type=date])::-webkit-calendar-picker-indicator {display:none}
+.ticket-field>small {
+  font-size:.8125rem;
+  line-height:1.45;
+  color:#5a6c65;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.ticket-pair>*:first-child,.ticket-line>.ticket-date,.ticket-line>.ticket-party,.ticket-line>.flight-return {
+  box-shadow:inset 1px 0 var(--ticket-line);
+}
+.ticket-pair>*:first-child {box-shadow:inset -1px 0 var(--ticket-line)}
+.ticket-pair .ticket-airport:first-child .ticket-field,
+.ticket-pair>.ticket-field:first-child {padding-left:.375rem;padding-right:1.75rem}
+.ticket-pair .ticket-airport:last-child .ticket-field,
+.ticket-pair>.ticket-field:last-child {padding-left:1.875rem}
+.ticket .ticket-swap {
+  width:2.5rem;height:2.5rem;
+  color:var(--ticket-ink);
+  background:#fffefa;
+  border:1px solid var(--ticket-line);
+  box-shadow:none;
+}
+.ticket .ticket-swap svg {transition:transform .28s var(--ticket-ease)}
+.ticket .ticket-swap:hover svg {transform:none}
+.ticket .flight-clear {
+  display:grid;
+  place-items:center;
+  color:#546961;
+  width:2rem;height:2rem;
+  position:absolute;
+  right:.25rem;
+  top:0;
+  border-radius:50%;
+}
+.ticket .ticket-airport:first-child .flight-clear {right:1.25rem}
+.ticket-date input[type=date] {
+  position:absolute;
+  inset:0;
+  opacity:0;
+  min-width:0;
+  width:100%;height:100%;
+  font-size:1rem;
+  z-index:1;
+}
+.ticket-field.flight-return strong {color:var(--ticket-accent);font-weight:550}
+.ticket-submit {
+  position:relative;
+  align-self:center;
+  justify-content:center;
+  min-height:3.5rem;
+  padding:.75rem 1.25rem;
+  gap:.5rem;
+  color:white;
+  background:var(--ticket-accent);
+  border-radius:.625rem;
+  font-size:.9375rem;
+  font-weight:600;
+  line-height:1.3;
+  transition:background-color 120ms ease,transform 130ms var(--ticket-ease);
+}
+.ticket-submit svg,.ticket-party .ticket-field svg {transition:transform .18s var(--ticket-ease);flex-shrink:0}
+.ticket-submit:active,.ticket-counter button:not(:disabled):active {transform:scale(.97)}
+.ticket-party [aria-expanded=true] svg {transform:rotate(180deg)}
+.ticket .ticket-pop.mt-party-pop {
+  top:calc(100% + .5rem);right:0;left:auto;transform:none;
+  border-radius:.875rem;
+  padding:1rem;
+  border:1px solid var(--ticket-line);
+  background:#fffefa;
+  color:var(--ticket-ink);
+  box-shadow:0 16px 30px #13271f1a;
+  max-height:min(26rem,72dvh);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  animation:ticket-open .16s var(--ticket-ease);
+  transform-origin:90% 0;
+}
+@keyframes ticket-open {from{opacity:0;translate:0 -.25rem}to{opacity:1;translate:0 0}}
+.ticket-counter {gap:.25rem;margin-top:.5rem}
+.ticket-counter span {margin-right:auto}
+.ticket-counter output {min-width:1.5rem;text-align:center}
+.ticket-counter button {
+  display:grid;
+  place-items:center;
+  width:2.5rem;height:2.5rem;
+  border:1px solid var(--ticket-line);
+  border-radius:.5rem;
+  flex-shrink:0;
+  transition:transform .12s var(--ticket-ease);
+}
+.ticket-counter button:disabled {opacity:.42;cursor:default}
+.ticket-pop select {font-size:1rem}
+.ticket-note {margin-top:1rem;color:#5d3929;font-size:.9375rem}
+.ticket :is(button:not(:disabled),input[type=date],input[type=radio],.ticket-types label,.ticket-fares label,.ticket-date,select) {cursor:pointer}
+.ticket :is(button,a,select,input[type=radio]):focus-visible {outline:2px solid var(--ticket-accent);outline-offset:2px}
+.ticket .ticket-field:focus-within {outline:2px solid var(--ticket-accent);outline-offset:-2px;background:#fbf8f1;border-radius:.5rem}
+.ticket-stays .ticket-line {grid-template-columns:minmax(0,1.95fr) repeat(3,minmax(0,1fr)) minmax(7rem,max-content)}
+.ticket-coach .ticket-line {grid-template-columns:minmax(0,2.5fr) minmax(0,1fr) max-content}
+.ticket-stays .ticket-field.ticket-place {padding-left:.375rem}
+.ticket-coach .ticket {padding-top:1.5rem}
+.ticket-coach .ticket-line {margin-top:0}
+.ticket-coach .ticket {max-width:65rem}
+.ticket-coach .ticket-intro {max-width:65rem}
+.ticket-coach .ticket-field>input:not([type=date]) {font-size:1.25rem}
+main:has(>.ticket-scene.ticket-coach),main:has(>.ticket-scene.ticket-stays),main:has(>.ticket-scene.flight-hero) {background:#fbf8f1}
+@media (hover:hover) and (pointer:fine) {
+  .ticket .ticket-swap:hover svg {transform:rotate(180deg)}
+  .ticket-modes>*:hover {color:var(--ticket-accent)}
+  .ticket-modes>*:hover::after {transform:none}
+  .ticket .ticket-field:hover,.ticket .flight-clear:hover,.ticket-counter button:not(:disabled):hover {background:#f5f3eb}
+  .ticket-submit:hover {background:#86341f}
+  .ticket-submit:hover svg {transform:translateY(-1px) rotate(-10deg)}
+}
+@media(max-width:72rem) {
+  .ticket-scene {--ticket-width:calc(100% - 2rem);--ticket-inset:1.25rem}
+  .ticket-line {grid-template-columns:minmax(0,2.8fr) repeat(2,minmax(0,1fr)) minmax(0,1.1fr) max-content}
+  .ticket-submit {padding-inline:.875rem}
+}
+@media(max-width:65rem) {
+  .flight-hero .ticket-line {grid-template-columns:repeat(3,minmax(0,1fr)) max-content}
+  .ticket-pair {grid-column:1/-1;border-bottom:1px solid var(--ticket-line)}
+  .ticket-coach .ticket-pair {grid-column:auto;border-bottom:none}
+  .flight-hero .ticket-line>.ticket-date:nth-child(2) {box-shadow:none}
+  .ticket-stays .ticket-line {grid-template-columns:minmax(0,1.65fr) repeat(3,minmax(0,1fr)) max-content}
+  .ticket-stays .ticket-field > strong {font-size:1rem}
+  .ticket .ticket-line {margin-top:.75rem}
+  .ticket-coach .ticket .ticket-line {margin-top:0}
+}
+@media(max-width:56rem) {
+  .ticket-scene {--ticket-overlap:3rem}
+  .ticket-picture,.flight-home .ticket-picture {min-height:15.5rem}
+  .ticket-stays .ticket-line {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ticket-stays .ticket-place {grid-column:1/-1;border-bottom:1px solid var(--ticket-line)}
+  .ticket-stays .ticket-line>.ticket-date:first-of-type {box-shadow:none}
+  .ticket-coach .ticket-line {grid-template-columns:minmax(0,1fr) max-content}
+  .ticket-coach .ticket-pair {grid-column:1/-1;border-bottom:1px solid var(--ticket-line)}
+  .ticket-coach .ticket-line>.ticket-date {box-shadow:none}
+  .ticket-coach .ticket-field>input:not([type=date]) {font-size:1rem}
+  .ticket-types,.ticket-fares {gap:1rem}
+}
+@media(max-width:44rem) {
+  .ticket-scene {--ticket-inset:.75rem;--ticket-overlap:1.5rem;margin-bottom:2rem}
+  .ticket-intro {display:block}
+  .ticket-scene .ticket-intro h1 {font-size:clamp(2.25rem,9.8vw,3rem)}
+  .ticket-intro p {margin-top:.5rem;padding:0}
+  .ticket-picture,.flight-home .ticket-picture {padding:2rem 0 calc(2rem + var(--ticket-overlap));min-height:12rem}
+  .ticket-scene .ticket {padding:0 var(--ticket-inset) .5rem;border-radius:.875rem}
+  .ticket-coach .ticket {padding-top:.5rem}
+  .ticket .ticket-bar {display:block;border:0}
+  .ticket-modes {gap:0;justify-content:space-between;border-bottom:1px solid var(--ticket-line)}
+  .ticket-modes>* {min-height:3.5rem;flex-direction:column;gap:.125rem;font-size:.875rem;flex:1}
+  .ticket-stays .ticket-modes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ticket-stays .ticket-modes>* {min-height:2.75rem}
+  .ticket-types {margin:.125rem 0;border-bottom:1px solid var(--ticket-line)}
+  .ticket-scene .ticket-line {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+  .ticket-scene .ticket-pair {grid-column:1/-1}
+  .ticket-scene .ticket-field {min-height:4.75rem;padding:.375rem .5rem}
+  .ticket-airport .ticket-field>small {display:none}
+  .ticket .ticket-airport:first-child .flight-clear {right:1rem}
+  .ticket .flight-clear {right:0;top:0}
+  .ticket-field>span {font-size:.75rem}
+  .ticket-party .ticket-field>span {font-size:.75rem;gap:.125rem}
+  .ticket-party .ticket-field>span svg {width:.75rem}
+  .ticket .ticket-line>.ticket-date:nth-child(2),.ticket-stays .ticket-line>.ticket-date:nth-of-type(2) {box-shadow:none}
+  .ticket .ticket-line>.ticket-party {box-shadow:none}
+  .ticket-party {position:static}
+  .ticket .ticket-party .ticket-field {border-top:1px solid var(--ticket-line)}
+  .ticket-party .ticket-pop.mt-party-pop {left:50%;transform:translateX(-50%);top:auto;right:auto;margin-top:.25rem;max-width:calc(100% - .5rem);transform-origin:left top}
+  .ticket-line>.ticket-submit {padding:.75rem .375rem;margin-inline:.25rem 0;min-height:3rem;font-size:.875rem;gap:.375rem}
+  .ticket-fares {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--ticket-line);margin:.125rem 0 0}
+  .ticket-fares label {font-size:.8125rem}
+  .ticket .ticket-swap {width:2.25rem;height:2.25rem}
+}
+@media(max-width:23rem) {
+  .ticket-scene {--ticket-width:calc(100% - 1rem)}
+  .ticket-scene .ticket-line>.ticket-submit {font-size:.8125rem;gap:.25rem}
+  .ticket-fares label {gap:.25rem;font-size:.75rem}
+  .ticket-party .ticket-field>span svg {display:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  .ticket-scene .ticket :is(button,a,svg,.ticket-field,.ticket-pop) {animation:none;transition:none}
+  .ticket-scene .ticket .ticket-swap svg,.ticket-scene .ticket .ticket-submit svg,
+  .ticket-scene .ticket .ticket-submit,.ticket-counter button:not(:disabled):active {transform:none}
+  .ticket-scene .ticket-modes>*::after {transition:none}
+}

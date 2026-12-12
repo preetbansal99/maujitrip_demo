@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" fill="none">
+  <defs>
+    <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0v34" stroke="#a5b399" opacity=".22"/></pattern>
+    <linearGradient id="fade"><stop stop-color="#123a35"/><stop offset=".26" stop-color="#123a35" stop-opacity="0"/></linearGradient>
+    <path id="contour" d="M-60 252C-4 182 62 239 129 195S183 75 251 72s90 48 146 19S430-20 564-26"/>
+  </defs>
+  <path fill="#1c4940" d="M0 0h520v300H0z"/>
+  <path fill="url(#grid)" d="M0 0h520v300H0z"/>
+  <g stroke="#96ae8c" stroke-opacity=".48" stroke-width="1">
+    <use href="#contour" transform="translate(0 -64)"/><use href="#contour" transform="translate(0 -54)"/><use href="#contour" transform="translate(0 -44)"/><use href="#contour" transform="translate(0 -34)"/><use href="#contour" transform="translate(0 -24)"/><use href="#contour" transform="translate(0 -14)"/><use href="#contour" transform="translate(0 -4)"/><use href="#contour" transform="translate(0 6)"/><use href="#contour" transform="translate(0 16)"/><use href="#contour" transform="translate(0 26)"/><use href="#contour" transform="translate(0 36)"/><use href="#contour" transform="translate(0 46)"/><use href="#contour" transform="translate(0 56)"/><use href="#contour" transform="translate(0 66)"/><use href="#contour" transform="translate(0 76)"/>
+  </g>
+  <path fill="url(#fade)" d="M0 0h520v300H0z"/>
+  <path d="M122 208c53-40 88 19 145 1 49-16 26-73 73-89 42-15 58 17 97-20" stroke="#f0c97d" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 6"/>
+  <g stroke="#f0c97d" stroke-width="1.5" fill="#123a35"><circle cx="122" cy="208" r="7"/><circle cx="267" cy="209" r="5"/><circle cx="437" cy="100" r="9"/><circle cx="437" cy="100" r="4" fill="#f0c97d"/></g>
+  <path d="M459 202v40m-20-20h40m-30 10 20-20m0 20-20-20" stroke="#c7d9bf" stroke-width=".9"/>
+  <g fill="#ecdbac" font-family="monospace" font-size="10" letter-spacing="1.4"><text x="107" y="230">START</text><text x="420" y="77">NEXT STOP</text><text x="456" y="197">N</text></g>
+</svg>

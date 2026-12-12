@@ -1,0 +1,38 @@
+# MaujiTrip chat · architecture decision for review
+
+**Decision requested:** Build a single-company, text-only planner inside the existing Sites app. Main Send will handle local planning and, with a signed-in visitor's opt-in, free live travel advice. Preserve the public demo's existing audience. Deployment and any multi-company rollout are separate decisions.
+
+## What changes for the traveller
+
+- “Hello” elicits one short question. “Delhi” is retained as a place even when the estimate engine has no Delhi package. Clarify direction once if needed: “Are you visiting Delhi or leaving from there?” Never ask for the same destination again after a clear answer.
+- “As destination” confirms the pending city is the destination. “What should I pack?” in that eligible Delhi thread is answered in the thread. There is no extra “Ask the free model” step. An authenticated live response is labelled separately from a catalogue fact or a local fallback.
+- “How much for Goa?” collects one missing detail at a time. The backend computes any sample total. Unsupported destinations never inherit another city's price; unknown answers lead to a useful clarification or an explicit, user-controlled handoff.
+
+## Runtime and trust boundaries
+
+1. **Browser → Worker.** Keep a single main composer and `POST /api/ai/chat`. Carry bounded user input, validated thread-local trip state and explicit per-thread AI choice. Reuse the 64 KiB request ceiling, 10-message window, 4,000-character message limit and cancellation support. Restore older threads safely, defaulting to no AI consent. Never treat an assistant quote, a client state snapshot, an identity header or a displayed badge as trusted evidence.
+2. **Worker → intent and context.** Check sensitive content before history writes and again before processing. Re-derive valid state from user turns and allowlisted fields. Keep the pending place and its role (unresolved, destination or origin) separate from estimation eligibility. “As destination” resolves the pending city even when there is no quote. Retain that city across turns and in restored thread state for advice. A new destination invalidates stale offers and totals. Greetings, ambiguous requests, explicit refusals and fully deterministic tasks need no model call.
+3. **Worker → knowledge and tools.** Retrieve only reviewed, applicable public facts. Bind citations to returned source IDs and local routes; the model cannot invent links. Separate dated catalogue facts from synthetic sample estimates and general tips. Code owns validation, plan math, account permissions and any save. No external write, booking, payment, refund, customer lookup or support ticket is enabled by chat.
+4. **Worker → free advice gateway.** For eligible turns with consent require exact same-origin, valid first-party demo session, configured server secret, available quota and a non-aborted request. The generic `badOrigin` helper permits missing Origin and `currentOwner` permits a header fallback; neither alone authorizes metered AI. Use `SESSION_COOKIE` and `sessionProfile` from the demo auth module. Obtain the quota owner from the verified profile on the server. Reserve once just before calling the provider. Any legacy route still exposed must use this same boundary and quota.
+5. **Gateway → OpenRouter.** Restrict egress to the existing endpoint and `openrouter/free`. Keep disabled fallbacks, zero request/input/output price ceilings, data collection denied, no redirects, no automatic retry, 8-second hard stop and ≤32 KiB decoded response. Send only the canonical destination and preset topic after a fixed instruction prefix. Never send user wording, identifiers, transcripts, dates, budget, account context, saved preferences, scraped documents or personally identifying data. No raw text egress under this scope, even with opt-in. Validate all returned data before rendering. Model output cannot execute actions or set facts, prices, links, availability or authentication.
+6. **Worker → browser.** Return source-labelled sections, optional trusted citations and at most one clarifying question. Keep responses private and uncached. Missing or refused consent, no session, disabled key, quota exhaustion, malformed output, timeout, moderation or an upstream error must not masquerade as live success. Preserve useful local results and the draft. Cancel and ignore stale responses when stopping or switching threads. Reload must not trigger a paid or free call.
+
+## Observability and acceptance
+
+Record counts by coarse outcome, route, elapsed time and cancellation only. Do not log prompt content, response strings, tokens, account IDs, API keys or session material. An enabled secret means configured; a successful, validated live result means a provider answered. Keep these distinct in both UI and test evidence.
+
+The kit's text time-to-first-token target is under 3 seconds. Measure meaningful visible content from Send, not a spinner. Do not stream unsafe provider text before validation. Report actual end-to-end live timing separately, and note where strict streaming or the target cannot be established. Read-aloud controls do not establish a voice-bot latency result.
+
+Test signed-out, opted-out, expired session, missing or wrong Origin, malformed payload, provider unavailable, excessive size, exhausted quota, cancellation, thread switching and repeated turns. Check the same visible flow using a real signed-in session with an approved synthetic travel prompt. Synthetic credentials and mocked network results must stay in disposable tests. Compare the old and new Send flows, not just the auxiliary endpoint.
+
+## Explicit scope differences from enterprise mode
+
+| Kit requirement | Proposed demo scope and upgrade trigger |
+|---|---|
+| Shared Postgres with forced RLS, tenant-scoped vector ACLs and lint | Single fixed business, D1 session and owner checks. D1 does **not** supply PostgreSQL RLS. Before a second company or private corpus, implement and audit tenant-bound RLS, vector prefilters and deletion propagation. |
+| Presidio before chunking or transcript egress; hybrid retrieval and reranking | No external transcript, general document ingestion or private vector store in this slice. Use structured, reviewed public records only. New document sources require pre-chunk redaction, active/effective metadata, hybrid search with evidence validation and deletion handling. |
+| Self-hosted model gateway, Redis buckets, immutable metering, cache discipline | One server-side, free-only adapter plus shared D1 limits. No claim of Bifrost, distributed metering or a fixed underlying model/cache. The user mandates the free router; its downstream model is not pinned. Revisit before general production use. |
+| Durable workflows, access logs, human approvals and omnichannel escalation | Read-only advice and explicit handoff options. Never imply a ticket was sent. External actions require separate approval, idempotent writes, auditability, owner checks, retention policies and a durable escalation service. |
+| Full automated enterprise quality gates | Local regression and negative tests plus browser checks on this demo. Report provider smoke, RLS lint, red-team suites and latency separately as measured, not applicable or unverified. No enterprise readiness or compliance claim. |
+
+**Rollback:** Before any approved release record the last compatible application version, variables revision, D1 compatibility and audience. If the chat flow regresses, restore the prior compatible site version without changing secrets or dropping data. A Worker code rollback does not revert the database or environment.

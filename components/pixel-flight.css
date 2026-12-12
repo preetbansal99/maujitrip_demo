@@ -1,0 +1,41 @@
+.flight-landing{background:#fbf8f1}
+.flight-landing main{display:flow-root}
+.flight-landing .mt-width.flight-corridor,.flight-landing .mt-width.flight-more{width:min(calc(100% - 160px),1280px)}
+.flight-corridor{padding:24px 0 62px;min-height:235px;color:#364152}
+.flight-corridor h2{font-size:30px;line-height:41px;font-weight:700;color:#003b53}
+.flight-corridor h3{font-size:18px;line-height:28px;margin:8px 0 20px;font-weight:600}
+.flight-corridor p{font-size:15px;line-height:27px}
+.flight-landing .mt-routes.home-air-routes{padding:40px 40px 51px;width:min(calc(100% - 160px),1280px)}
+.flight-more{padding:44px 0 64px}
+.flight-more h2{text-align:center;font-size:36px;line-height:42px;font-weight:700;margin-bottom:30px}
+.flight-more h2 span{color:#d74806}
+.flight-inspiration,.flight-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.flight-inspiration a{position:relative;border-radius:14px;overflow:hidden;background:#003b53;color:white}
+.flight-inspiration img{width:100%;height:165px;object-fit:cover;transition:transform .35s}
+.flight-inspiration a:hover img{transform:scale(1.04)}
+.flight-inspiration span{position:absolute;inset:auto 0 0;padding:42px 16px 15px;background:linear-gradient(transparent,#002632ee);font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.flight-counts{position:relative;overflow:hidden;border-radius:24px;margin:40px 0 18px;padding:55px 24px;text-align:center;align-items:center;color:white;background:#023341}
+.flight-counts img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22}
+.flight-counts>*:not(img){position:relative}
+.flight-counts b{display:block;font-size:32px}
+.flight-counts a{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600}
+.flight-more details{border-bottom:1px solid #02334125}
+.flight-more summary{display:flex;align-items:center;gap:10px;list-style:none;padding-block:18px;cursor:pointer;font-weight:600}
+.flight-more summary::-webkit-details-marker{display:none}
+.flight-more summary:after{content:"+";margin-left:auto;font-size:22px}
+.flight-more details[open] summary:after{content:"−"}
+.flight-more details p{padding-bottom:20px;color:#374151}
+.flight-more .flight-notice{padding-inline:18px;background:white;border-radius:14px;margin-bottom:48px}
+.flight-notice summary span{margin-left:auto;font-size:14px;white-space:nowrap}
+.flight-notice summary:after{margin-left:0}
+@media(max-width:1023px){
+ .flight-landing .mt-width:is(.flight-more,.flight-corridor,.home-air-routes){width:94%;padding-inline:0}
+ .flight-inspiration,.flight-counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .flight-landing .mt-routes.home-air-routes{padding-top:12px;padding-bottom:20px}
+ .flight-more h2,.flight-corridor h2{font-size:26px;line-height:32px}
+ .flight-inspiration span,.flight-counts,.flight-notice summary{font-size:13px}
+ .flight-inspiration{gap:10px}
+ .flight-counts{padding:26px 10px}
+ .flight-inspiration span{padding:38px 10px 12px}
+ .flight-inspiration svg,.flight-notice svg{flex-shrink:0}
+}

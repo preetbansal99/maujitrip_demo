@@ -1,0 +1,1254 @@
+{
+  "edition": "e191efc841938b572bd9b4e14e3df840166f9d902134cb6465970d9fea28588a",
+  "capturedAt": "2026-12-12T01:44:56Z",
+  "reviewCompletedAt": "2026-12-12T01:44:56Z",
+  "counts": {
+    "buses": 48,
+    "categories": 6,
+    "destinations": 68,
+    "flights": 24,
+    "hotels": 8,
+    "offers": 15,
+    "packages": 16,
+    "searchForms": 5,
+    "activities": 0
+  },
+  "itineraryDays": 97,
+  "changes": [
+    {
+      "kind": "packages",
+      "slug": "manali-honeymoon-special",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/manali-honeymoon-special"
+    },
+    {
+      "kind": "packages",
+      "slug": "dubai-city-break",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/dubai-city-break"
+    },
+    {
+      "kind": "packages",
+      "slug": "goa-family-getaway",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "packages",
+      "slug": "7-nights-8-days-rajasthan-tour-package",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "packages",
+      "slug": "rajasthan-tour-package-5-nights-6-days",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/rajasthan-tour-package-5-nights-6-days"
+    },
+    {
+      "kind": "packages",
+      "slug": "royal-rajasthan-pink-city-to-golden-sands",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-pink-city-to-golden-sands"
+    },
+    {
+      "kind": "packages",
+      "slug": "golden-jaisalmer-desert-nights-royal-heritage",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/golden-jaisalmer-desert-nights-royal-heritage"
+    },
+    {
+      "kind": "packages",
+      "slug": "royal-rajasthan-forts-desert-sands-timeless-heritage",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-forts-desert-sands-timeless-heritage"
+    },
+    {
+      "kind": "packages",
+      "slug": "royal-rajasthan-forts-desert-lakes",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-forts-desert-lakes"
+    },
+    {
+      "kind": "packages",
+      "slug": "royal-rajasthan-heritage-wildlife-sacred-trails",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-heritage-wildlife-sacred-trails"
+    },
+    {
+      "kind": "packages",
+      "slug": "ranthambore-wildlife-adventure-into-the-tigers-territory",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/ranthambore-wildlife-adventure-into-the-tigers-territory"
+    },
+    {
+      "kind": "packages",
+      "slug": "dubai-delights-city-lights-desert-adventures",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/dubai-delights-city-lights-desert-adventures"
+    },
+    {
+      "kind": "packages",
+      "slug": "southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok"
+    },
+    {
+      "kind": "packages",
+      "slug": "kerala-tour-misty-hills-to-serene-backwaters",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-tour-misty-hills-to-serene-backwaters"
+    },
+    {
+      "kind": "packages",
+      "slug": "kerala-escape-from-misty-hills-to-coastal-bliss",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-escape-from-misty-hills-to-coastal-bliss"
+    },
+    {
+      "kind": "packages",
+      "slug": "kerala-in-7-days-nature-at-every-turn",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-in-7-days-nature-at-every-turn"
+    },
+    {
+      "kind": "destinations",
+      "slug": "abu-dhabi-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/dubai-city-break"
+    },
+    {
+      "kind": "destinations",
+      "slug": "ajmer-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "alleppey-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-tour-misty-hills-to-serene-backwaters"
+    },
+    {
+      "kind": "destinations",
+      "slug": "anjuna-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "baga-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "bangkok-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok"
+    },
+    {
+      "kind": "destinations",
+      "slug": "bikaner-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-forts-desert-sands-timeless-heritage"
+    },
+    {
+      "kind": "destinations",
+      "slug": "calangute-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "chittorgarh-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "cochin-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-tour-misty-hills-to-serene-backwaters"
+    },
+    {
+      "kind": "destinations",
+      "slug": "colva-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "dona-paula-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "genting-highlands-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok"
+    },
+    {
+      "kind": "destinations",
+      "slug": "jaipur-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "jaisalmer-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "jodhpur-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "kishangarh-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "kovalam-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-in-7-days-nature-at-every-turn"
+    },
+    {
+      "kind": "destinations",
+      "slug": "kuala-lumpur-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok"
+    },
+    {
+      "kind": "destinations",
+      "slug": "kuldhara-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/golden-jaisalmer-desert-nights-royal-heritage"
+    },
+    {
+      "kind": "destinations",
+      "slug": "miramar-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "mount-abu-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-forts-desert-sands-timeless-heritage"
+    },
+    {
+      "kind": "destinations",
+      "slug": "munnar-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-tour-misty-hills-to-serene-backwaters"
+    },
+    {
+      "kind": "destinations",
+      "slug": "old-goa-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "panjim-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "phu-quoc-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok"
+    },
+    {
+      "kind": "destinations",
+      "slug": "pushkar-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "ranakpur-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "ranthambore-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-heritage-wildlife-sacred-trails"
+    },
+    {
+      "kind": "destinations",
+      "slug": "rohtang-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/manali-honeymoon-special"
+    },
+    {
+      "kind": "destinations",
+      "slug": "sam-sand-dunes-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "sawai-madhopur-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/ranthambore-wildlife-adventure-into-the-tigers-territory"
+    },
+    {
+      "kind": "destinations",
+      "slug": "solang-valley-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/manali-honeymoon-special"
+    },
+    {
+      "kind": "destinations",
+      "slug": "southeast-asia-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok"
+    },
+    {
+      "kind": "destinations",
+      "slug": "thekkady-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-tour-misty-hills-to-serene-backwaters"
+    },
+    {
+      "kind": "destinations",
+      "slug": "trivandrum-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-in-7-days-nature-at-every-turn"
+    },
+    {
+      "kind": "destinations",
+      "slug": "udaipur-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "vagator-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "varkala-tour-packages",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-escape-from-misty-hills-to-coastal-bliss"
+    },
+    {
+      "kind": "hotels",
+      "slug": "taj-resort-spa-goa",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "jw-marriott-mumbai-juhu",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "trident-nariman-point",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "itc-grand-central",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "the-leela-palace-bengaluru",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "oberoi-udaivilas",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "rambagh-palace",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "wildflower-hall-shimla",
+      "change": "updated",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "flights",
+      "slug": "delhi-to-srinagar",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "kolkata-to-imphal",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "jaipur-to-kolkata",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "dubai-to-kochi",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "bangkok-to-delhi",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "vancouver-to-delhi",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "toronto-to-delhi",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "leh-to-delhi",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/flight-routes/leh-to-delhi-flights"
+    },
+    {
+      "kind": "flights",
+      "slug": "coimbatore-to-delhi",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/flight-routes/coimbatore-to-delhi-flights"
+    },
+    {
+      "kind": "flights",
+      "slug": "nagpur-to-delhi",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/flight-routes/nagpur-to-delhi-flights"
+    },
+    {
+      "kind": "flights",
+      "slug": "chandigarh-to-delhi",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/flight-routes/chandigarh-to-delhi-flights"
+    },
+    {
+      "kind": "flights",
+      "slug": "amritsar-to-delhi",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/flight-routes/amritsar-to-delhi-flight"
+    },
+    {
+      "kind": "flights",
+      "slug": "bhubaneswar-to-delhi",
+      "change": "added",
+      "sourceUrl": "https://maujitrip.com/flight-routes/bhubaneswar-to-delhi-flights"
+    },
+    {
+      "kind": "flights",
+      "slug": "mumbai-to-london",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/flight"
+    },
+    {
+      "kind": "flights",
+      "slug": "bengaluru-to-singapore",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/flight"
+    },
+    {
+      "kind": "buses",
+      "slug": "jaipur-to-udaipur",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "buses",
+      "slug": "chennai-to-pondicherry",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "buses",
+      "slug": "ahmedabad-to-mount-abu",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "offers",
+      "slug": "online-flight-discount",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/offers-list"
+    },
+    {
+      "kind": "offers",
+      "slug": "peninsula-beach-resort-goa",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/offers-list"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-a-bus-ticket-be-cancelled",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "faqs",
+      "slug": "do-i-need-to-print-a-bus-ticket",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-groups-book-a-bus",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "faqs",
+      "slug": "which-buses-serve-hill-stations",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-women-choose-designated-seats",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "faqs",
+      "slug": "what-do-i-enter-for-a-flight-search",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/flight"
+    },
+    {
+      "kind": "faqs",
+      "slug": "which-flight-journeys-are-supported",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/flight"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-i-compare-outbound-and-return-prices",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/flight"
+    },
+    {
+      "kind": "faqs",
+      "slug": "how-do-i-reach-flight-support",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/flight"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-infants-travel-on-a-booking",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "how-many-flight-seats-can-i-request-together",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "why-might-a-search-return-no-flights",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "how-will-i-know-a-flight-was-confirmed",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "what-if-a-passenger-name-is-incorrect",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "where-can-i-find-my-ticket-and-receipt",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "is-an-e-ticket-a-boarding-pass",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "which-details-affect-cancellation-fees",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-i-search-by-airport-code",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "which-cabin-classes-are-listed",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "is-a-direct-flight-necessarily-nonstop",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "what-should-i-check-on-a-connecting-flight",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-i-request-a-special-meal",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "are-requested-flight-seats-guaranteed",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "when-is-a-cancelled-flight-refunded",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-i-search-without-signing-in",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "where-can-i-change-profile-details",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "what-if-i-forgot-my-password",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "why-did-checkout-expire",
+      "change": "added",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "packages",
+      "slug": "manali-honeymoon-special",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/manali-honeymoon-special"
+    },
+    {
+      "kind": "packages",
+      "slug": "dubai-city-break",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/dubai-city-break"
+    },
+    {
+      "kind": "packages",
+      "slug": "goa-family-getaway",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "packages",
+      "slug": "7-nights-8-days-rajasthan-tour-package",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "packages",
+      "slug": "rajasthan-tour-package-5-nights-6-days",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/rajasthan-tour-package-5-nights-6-days"
+    },
+    {
+      "kind": "packages",
+      "slug": "royal-rajasthan-pink-city-to-golden-sands",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-pink-city-to-golden-sands"
+    },
+    {
+      "kind": "packages",
+      "slug": "golden-jaisalmer-desert-nights-royal-heritage",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/golden-jaisalmer-desert-nights-royal-heritage"
+    },
+    {
+      "kind": "packages",
+      "slug": "royal-rajasthan-forts-desert-sands-timeless-heritage",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-forts-desert-sands-timeless-heritage"
+    },
+    {
+      "kind": "packages",
+      "slug": "royal-rajasthan-forts-desert-lakes",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-forts-desert-lakes"
+    },
+    {
+      "kind": "packages",
+      "slug": "royal-rajasthan-heritage-wildlife-sacred-trails",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-heritage-wildlife-sacred-trails"
+    },
+    {
+      "kind": "packages",
+      "slug": "ranthambore-wildlife-adventure-into-the-tigers-territory",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/ranthambore-wildlife-adventure-into-the-tigers-territory"
+    },
+    {
+      "kind": "packages",
+      "slug": "dubai-delights-city-lights-desert-adventures",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/dubai-delights-city-lights-desert-adventures"
+    },
+    {
+      "kind": "packages",
+      "slug": "southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok"
+    },
+    {
+      "kind": "packages",
+      "slug": "kerala-tour-misty-hills-to-serene-backwaters",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-tour-misty-hills-to-serene-backwaters"
+    },
+    {
+      "kind": "packages",
+      "slug": "kerala-escape-from-misty-hills-to-coastal-bliss",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-escape-from-misty-hills-to-coastal-bliss"
+    },
+    {
+      "kind": "packages",
+      "slug": "kerala-in-7-days-nature-at-every-turn",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-in-7-days-nature-at-every-turn"
+    },
+    {
+      "kind": "destinations",
+      "slug": "abu-dhabi-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/dubai-city-break"
+    },
+    {
+      "kind": "destinations",
+      "slug": "ajmer-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "alleppey-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-tour-misty-hills-to-serene-backwaters"
+    },
+    {
+      "kind": "destinations",
+      "slug": "anjuna-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "baga-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "bangkok-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok"
+    },
+    {
+      "kind": "destinations",
+      "slug": "bikaner-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-forts-desert-sands-timeless-heritage"
+    },
+    {
+      "kind": "destinations",
+      "slug": "calangute-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "chittorgarh-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "cochin-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-tour-misty-hills-to-serene-backwaters"
+    },
+    {
+      "kind": "destinations",
+      "slug": "colva-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "dona-paula-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "genting-highlands-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok"
+    },
+    {
+      "kind": "destinations",
+      "slug": "jaipur-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "jaisalmer-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "jodhpur-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "kishangarh-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "kovalam-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-in-7-days-nature-at-every-turn"
+    },
+    {
+      "kind": "destinations",
+      "slug": "kuala-lumpur-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok"
+    },
+    {
+      "kind": "destinations",
+      "slug": "kuldhara-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/golden-jaisalmer-desert-nights-royal-heritage"
+    },
+    {
+      "kind": "destinations",
+      "slug": "miramar-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "mount-abu-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-forts-desert-sands-timeless-heritage"
+    },
+    {
+      "kind": "destinations",
+      "slug": "munnar-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-tour-misty-hills-to-serene-backwaters"
+    },
+    {
+      "kind": "destinations",
+      "slug": "old-goa-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "panjim-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "phu-quoc-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok"
+    },
+    {
+      "kind": "destinations",
+      "slug": "pushkar-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "ranakpur-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "ranthambore-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/royal-rajasthan-heritage-wildlife-sacred-trails"
+    },
+    {
+      "kind": "destinations",
+      "slug": "rohtang-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/manali-honeymoon-special"
+    },
+    {
+      "kind": "destinations",
+      "slug": "sam-sand-dunes-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "sawai-madhopur-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/ranthambore-wildlife-adventure-into-the-tigers-territory"
+    },
+    {
+      "kind": "destinations",
+      "slug": "solang-valley-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/manali-honeymoon-special"
+    },
+    {
+      "kind": "destinations",
+      "slug": "southeast-asia-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/southeast-asia-trio-kuala-lumpur-phu-quoc-bangkok"
+    },
+    {
+      "kind": "destinations",
+      "slug": "thekkady-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-tour-misty-hills-to-serene-backwaters"
+    },
+    {
+      "kind": "destinations",
+      "slug": "trivandrum-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-in-7-days-nature-at-every-turn"
+    },
+    {
+      "kind": "destinations",
+      "slug": "udaipur-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/7-nights-8-days-rajasthan-tour-package"
+    },
+    {
+      "kind": "destinations",
+      "slug": "vagator-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/goa-family-getaway"
+    },
+    {
+      "kind": "destinations",
+      "slug": "varkala-tour-packages",
+      "sourceUrl": "https://maujitrip.com/holidays/packages/kerala-escape-from-misty-hills-to-coastal-bliss"
+    },
+    {
+      "kind": "hotels",
+      "slug": "taj-resort-spa-goa",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "jw-marriott-mumbai-juhu",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "trident-nariman-point",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "itc-grand-central",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "the-leela-palace-bengaluru",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "oberoi-udaivilas",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "rambagh-palace",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "hotels",
+      "slug": "wildflower-hall-shimla",
+      "sourceUrl": "https://maujitrip.com/hotels"
+    },
+    {
+      "kind": "flights",
+      "slug": "delhi-to-srinagar",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "kolkata-to-imphal",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "jaipur-to-kolkata",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "dubai-to-kochi",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "bangkok-to-delhi",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "vancouver-to-delhi",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "toronto-to-delhi",
+      "sourceUrl": "https://www.maujitrip.com/popular-trip"
+    },
+    {
+      "kind": "flights",
+      "slug": "leh-to-delhi",
+      "sourceUrl": "https://maujitrip.com/flight-routes/leh-to-delhi-flights"
+    },
+    {
+      "kind": "flights",
+      "slug": "coimbatore-to-delhi",
+      "sourceUrl": "https://maujitrip.com/flight-routes/coimbatore-to-delhi-flights"
+    },
+    {
+      "kind": "flights",
+      "slug": "nagpur-to-delhi",
+      "sourceUrl": "https://www.maujitrip.com/flight-routes/nagpur-to-delhi-flights"
+    },
+    {
+      "kind": "flights",
+      "slug": "chandigarh-to-delhi",
+      "sourceUrl": "https://www.maujitrip.com/flight-routes/chandigarh-to-delhi-flights"
+    },
+    {
+      "kind": "flights",
+      "slug": "amritsar-to-delhi",
+      "sourceUrl": "https://maujitrip.com/flight-routes/amritsar-to-delhi-flight"
+    },
+    {
+      "kind": "flights",
+      "slug": "bhubaneswar-to-delhi",
+      "sourceUrl": "https://maujitrip.com/flight-routes/bhubaneswar-to-delhi-flights"
+    },
+    {
+      "kind": "flights",
+      "slug": "mumbai-to-london",
+      "sourceUrl": "https://www.maujitrip.com/flight"
+    },
+    {
+      "kind": "flights",
+      "slug": "bengaluru-to-singapore",
+      "sourceUrl": "https://www.maujitrip.com/flight"
+    },
+    {
+      "kind": "buses",
+      "slug": "jaipur-to-udaipur",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "buses",
+      "slug": "chennai-to-pondicherry",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "buses",
+      "slug": "ahmedabad-to-mount-abu",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "offers",
+      "slug": "online-flight-discount",
+      "sourceUrl": "https://www.maujitrip.com/offers-list"
+    },
+    {
+      "kind": "offers",
+      "slug": "peninsula-beach-resort-goa",
+      "sourceUrl": "https://www.maujitrip.com/offers-list"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-a-bus-ticket-be-cancelled",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "faqs",
+      "slug": "do-i-need-to-print-a-bus-ticket",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-groups-book-a-bus",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "faqs",
+      "slug": "which-buses-serve-hill-stations",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-women-choose-designated-seats",
+      "sourceUrl": "https://www.maujitrip.com/bus"
+    },
+    {
+      "kind": "faqs",
+      "slug": "what-do-i-enter-for-a-flight-search",
+      "sourceUrl": "https://www.maujitrip.com/flight"
+    },
+    {
+      "kind": "faqs",
+      "slug": "which-flight-journeys-are-supported",
+      "sourceUrl": "https://www.maujitrip.com/flight"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-i-compare-outbound-and-return-prices",
+      "sourceUrl": "https://www.maujitrip.com/flight"
+    },
+    {
+      "kind": "faqs",
+      "slug": "how-do-i-reach-flight-support",
+      "sourceUrl": "https://www.maujitrip.com/flight"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-infants-travel-on-a-booking",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "how-many-flight-seats-can-i-request-together",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "why-might-a-search-return-no-flights",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "how-will-i-know-a-flight-was-confirmed",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "what-if-a-passenger-name-is-incorrect",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "where-can-i-find-my-ticket-and-receipt",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "is-an-e-ticket-a-boarding-pass",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "which-details-affect-cancellation-fees",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-i-search-by-airport-code",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "which-cabin-classes-are-listed",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "is-a-direct-flight-necessarily-nonstop",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "what-should-i-check-on-a-connecting-flight",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-i-request-a-special-meal",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "are-requested-flight-seats-guaranteed",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "when-is-a-cancelled-flight-refunded",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "can-i-search-without-signing-in",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "where-can-i-change-profile-details",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "what-if-i-forgot-my-password",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    },
+    {
+      "kind": "faqs",
+      "slug": "why-did-checkout-expire",
+      "sourceUrl": "https://www.maujitrip.com/faq"
+    }
+  ],
+  "notes": [
+    "39 additional itinerary-derived destination index entries with no new saleable product claims; 9 missing package links restored; 47 day-linked highlights across 16 existing trips; eight hotel records enriched with India and city where known.",
+    "Source is the 2026-12-11 UTC hand-reviewed MaujiTrip catalogue. Fields on highlights are taken from the day's public summary; no independent admission, ticket or availability is implied. Counts exclude optional detours and unaudited listings.",
+    "https://maujitrip.com/holidays and https://maujitrip.com/hotels returned JavaScript shells in the current public web check. Previously indexed legacy Ker­ala and Japan pages did not provide current confirmation; no new package or hotel was admitted from them.",
+    "https://maujitrip.com/activities had no product inventory in prior rendered evidence and was not retrievable via web search on recheck. No standalone activity invented.",
+    "All six published theme result counts match normalized associations. Respect status=itinerary_index and filter destinations by exact slug across all pages, not just the first 48.",
+    "Reviewed 12 Dec 2026 UTC using official indexed public page snapshots; not live inventory. No supplier queries, seats, schedules or current offers verified.",
+    "Popular-trip lists Toronto as YKZ. Retained the city only. Mumbai to London and Bengaluru to Singapore have no specific destination airport listed.",
+    "Omitted inconsistent MTFIRST amounts. Two additional /offers-list listings are undated; the four expired hotel codes remain expired.",
+    "Repeated corridors already present in baseline were skipped. Conflicting refund estimates remain scoped to their sources."
+  ],
+  "availability": "Unverified. Public catalogue, not bookings or live inventory."
+}

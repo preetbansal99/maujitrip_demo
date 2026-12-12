@@ -1,0 +1,34 @@
+/* MaujiTrip editorial system; route-specific styles own their own layouts. */
+:root {
+  --mt-premium-paper: #fbf8f1;
+  --mt-premium-ink: #17322c;
+  --mt-premium-rust: #a64226;
+  --mt-premium-serif: Georgia, 'Times New Roman', serif;
+  --mt-premium-hairline: #d8d0c0;
+}
+.mauji-demo-notice {
+  background: var(--mt-premium-ink);
+  color: var(--mt-premium-paper);
+  font-size: .75rem;
+  padding: .4rem 1rem;
+  text-align: center;
+}
+:where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid #a64226;
+  outline-offset: 3px;
+}
+.mauji-colophon { background:var(--mt-premium-ink);color:#f3ecdd; }
+.mauji-colophon a:focus-visible { outline-color:#f7d4b1; }
+.mauji-colophon a:hover { text-decoration:underline;text-underline-offset:.23em; }
+.mauji-colophon-inner { max-width:80rem;margin:auto;padding:clamp(2.5rem,6vw,5.5rem) clamp(1.25rem,4vw,3.5rem) 0; }
+.mauji-colophon-lead { display:flex;align-items:end;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;padding-bottom:1.9rem;border-bottom:1px solid #ffffff42; }
+.mauji-colophon-lead p { font:clamp(2.1rem,4vw,4.25rem)/1.04 var(--mt-premium-serif);letter-spacing:-.042em;margin:.6rem 0 0; }
+.mauji-colophon-lead small { font-size:.72rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase; }
+.mauji-colophon-lead>a { background:var(--mt-premium-paper);color:var(--mt-premium-ink);padding:.7rem .95rem;min-height:44px;display:inline-flex;align-items:center;gap:.75rem;border-radius:4px;font-weight:650; }
+.mauji-colophon-directory { display:grid;grid-template-columns:minmax(14rem,1.2fr) repeat(3,minmax(0,1fr));gap:2rem;padding-block:2rem; }
+.mauji-colophon-directory h3 { font-weight:650;margin:0 0 .8rem;color:white; }
+.mauji-colophon-directory p { max-width:30ch;line-height:1.65;font-size:.875rem; }
+.mauji-colophon-directory ul { display:grid;gap:.52rem;font-size:.875rem;line-height:1.45; }
+.mauji-colophon-close { border-top:1px solid #ffffff42;padding-block:1.25rem;font-size:.8rem;display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between; }
+@media(max-width:740px){ .mauji-colophon-directory { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem 1rem; } .mauji-colophon-directory>div {grid-column:1/-1;} }
+@media(prefers-reduced-motion:reduce){html {scroll-behavior:auto;}}
