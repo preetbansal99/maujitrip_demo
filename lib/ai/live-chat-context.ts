@@ -60,3 +60,20 @@ export function buildLiveChatMessages(history: Turn[]): ProviderMessage[] {
   const context = facts.length ? "\n\nMaujiTrip catalogue snapshot: " + JSON.stringify(facts) : "";
   return [{ role: "system", content: instructions + context }, ...turns];
 }
+
+// Use the smaller reservation only for a standalone greeting. A short place,
+// correction, number of days or follow-up still needs the full planner.
+const greeting = /^(?:hi|hey|hello|hiya|namaste|good (?:morning|afternoon|evening))(?:[, ]+(?:there|buddy))?[.!?]*$/i;
+const greetingInstruction = "You are MaujiTrip Studio’s travel planner. Greet the user in one friendly sentence in their language. Do not request personal details or make booking claims.";
+
+export function prepareLiveChatRequest(history: Turn[]) {
+  const first = history[0];
+  if (history.length === 1 && first?.role === "user" && greeting.test(first.content.trim())) {
+    const messages: ProviderMessage[] = [
+      { role: "system", content: greetingInstruction },
+      { role: "user", content: mask(first.content) },
+    ];
+    return { messages, profile: "greeting" as const };
+  }
+  return { messages: buildLiveChatMessages(history), profile: "planner" as const };
+}

@@ -35,7 +35,9 @@ function containsSecret(text: string, key: string) {
   return text.includes(key) || /\b(?:sk-(?:apx|or-)\S+|Bearer\s+\S+)/i.test(text);
 }
 
-function payload(messages: Message[], key: string): string | null {
+type RequestProfile = "greeting" | "planner";
+
+function payload(messages: Message[], key: string, profile: RequestProfile): string | null {
   // The route supplies a scrubbed system message and at most eleven turns.
   // Rebuild the body instead of forwarding optional fields from the client.
   if (!Array.isArray(messages) || messages.length < 2 || messages.length > 12 || messages.length % 2) return null;
@@ -53,7 +55,7 @@ function payload(messages: Message[], key: string): string | null {
     }
     transcript.push({ role, content });
   }
-  const body = JSON.stringify({ model, messages: transcript, max_tokens: 2400, stream: false });
+  const body = JSON.stringify({ model, messages: transcript, max_tokens: profile === "greeting" ? 64 : 2400, stream: false });
   return new TextEncoder().encode(body).byteLength <= 96 * 1024 ? body : null;
 }
 
@@ -113,11 +115,13 @@ function answer(data: unknown, key: string): Result {
   return { text };
 }
 
-export async function requestLiveChat(messages: Message[], signal?: AbortSignal): Promise<Result> {
+export async function requestLiveChat(
+  messages: Message[], signal?: AbortSignal, profile: RequestProfile = "planner",
+): Promise<Result> {
   if (signal?.aborted) return unavailable;
   const key = credential();
   if (!key) return { error: "not_configured" };
-  const body = payload(messages, key);
+  const body = payload(messages, key, profile);
   if (!body) return unavailable;
 
   const controller = new AbortController();

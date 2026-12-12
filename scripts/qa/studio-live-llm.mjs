@@ -141,6 +141,33 @@ test("Every guest turn, including Hinglish, group-size questions and budget edit
   assert.equal(new Set(sent.map(x => x.headers.get("idempotency-key"))).size, prompts.length);
 });
 
+test("A standalone greeting makes one compact request and renders the exact model reply", async () => {
+  provider = () => completion("Hi! Where would you like to travel?");
+  const chat = await send(freshSession(), "hello buddy");
+  assert.equal(replyText(chat.messages.at(-1)), "Hi! Where would you like to travel?");
+  assert.equal(outgoing.length, 1);
+  assert.equal(outgoing[0].url, endpoint);
+  const payload = JSON.parse(outgoing[0].init.body);
+  assert.equal(payload.model, model);
+  assert.equal(payload.max_tokens, 64);
+  assert.equal(payload.messages.length, 2);
+  assert.equal(payload.messages[0].role, "system");
+  assert.ok(payload.messages[0].content.length < 200);
+  assert.deepEqual(payload.messages[1], user("hello buddy"));
+  assert.equal(slots(), 1);
+});
+
+test("A short destination, a greeting with a trip request, or a follow-up keeps full planning", async () => {
+  provider = () => completion("Here are some travel ideas.");
+  for (const content of ["Goa", "Hey, plan Bali", "15 days"]) {
+    assert.equal((await post(body(content))).status, 200);
+    assert.equal(JSON.parse(outgoing.at(-1).init.body).max_tokens, 2400);
+  }
+  assert.equal((await post({ messages: [user("Plan a visit to Bali"), assistant("Let’s plan Bali."), user("hey")] })).status, 200);
+  assert.equal(JSON.parse(outgoing.at(-1).init.body).max_tokens, 2400);
+  assert.equal(outgoing.length, 4);
+});
+
 test("Stale clients cannot submit under the old provider disclosure or consume quota", async () => {
   const stale = new Request(origin + api, {
     method: "POST", headers: { origin, "content-type": "application/json" },

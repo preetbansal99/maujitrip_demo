@@ -75,6 +75,9 @@ its regression coverage, not as a fallback for Studio.
   at APINex’s pinned chat endpoint. Do not add any paid fallback or top-up.
   The free service has capacity limits; an unavailable response is an app
   status with explicit retry, never a paid model or scripted assistant reply.
+- A first-turn greeting uses a small prompt and a 64-token output cap to
+  reduce the requested allowance. It still uses the same live model. Place
+  names, itinerary questions and follow-ups keep the full planner budget.
 - Public catalogue examples are reference context only. Generated text
   cannot attach offers, authorize prices, write to accounts, contact a
   supplier or make a booking. Links in model output do not become actions.

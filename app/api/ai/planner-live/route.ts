@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { randomUUID } from "node:crypto";
 import { sensitiveTripText } from "@/lib/ai/chat-privacy";
-import { buildLiveChatMessages } from "@/lib/ai/live-chat-context";
+import { prepareLiveChatRequest } from "@/lib/ai/live-chat-context";
 import { liveChatConfigured, requestLiveChat } from "@/lib/ai/apinex-transport";
 import { digest } from "@/lib/server/demo-auth";
 import { json } from "@/lib/server/http";
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
     const turns = await readHistory(req);
     if (turns instanceof Response) return turns;
     if (!liveChatConfigured()) return json({ error: "not_configured" }, 503);
-    const messages = buildLiveChatMessages(turns);
+    const { messages, profile } = prepareLiveChatRequest(turns);
     if (messages.some(m => m.role !== "system" && sensitiveTripText(m.content))) return invalid();
     const owner = await liveChatOwner(req) ?? guestBucket(req);
     if (req.signal.aborted) return unavailable(499);
@@ -106,7 +106,7 @@ export async function POST(req: Request) {
 
     // One attempt. Error states are machine-readable UI failures, never
     // assistant messages; even partial or unavailable responses have no reply.
-    const result = await requestLiveChat(messages, req.signal);
+    const result = await requestLiveChat(messages, req.signal, profile);
     if (req.signal.aborted) return unavailable(499);
     if ("error" in result) {
       if (result.error === "rate_limited") return limited();
