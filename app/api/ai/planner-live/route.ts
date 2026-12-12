@@ -95,7 +95,10 @@ export async function POST(req: Request) {
     if (req.signal.aborted) return unavailable(499);
     const quota = await reserveLiveIdeas(env.DB, owner, requestId, "conversation");
     if (quota === "duplicate" || quota === "limited") return limited();
-    if (quota !== "allowed") return unavailable();
+    if (quota !== "allowed") {
+      console.warn("planner-live: quota store unavailable");
+      return unavailable();
+    }
     if (req.signal.aborted) return unavailable(499);
 
     // One attempt. Error states are machine-readable UI failures, never
@@ -113,6 +116,7 @@ export async function POST(req: Request) {
     return json({ reply: result.text });
   } catch {
     // Do not serialize or log provider, credential, session or D1 exceptions.
+    if (!req.signal.aborted) console.warn("planner-live: request processing failed");
     return unavailable(req.signal.aborted ? 499 : 503);
   }
 }

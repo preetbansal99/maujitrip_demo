@@ -107,11 +107,19 @@ export async function requestLiveChat(messages: Message[], signal?: AbortSignal)
     response = await Promise.race([pending, interrupted]);
     if (!response || controller.signal.aborted || response.redirected) return unavailable;
     if (response.status === 429) return { error: "rate_limited" };
-    if (response.status !== 200) return unavailable;
+    if (response.status !== 200) {
+      // A status code alone explains the failure class without leaking a
+      // provider response, endpoint metadata, prompt or credential.
+      console.warn("planner-live: upstream HTTP " + response.status);
+      return unavailable;
+    }
     const data = await readCompletion(response, controller.signal);
-    return controller.signal.aborted ? unavailable : answer(data, key);
+    const result = controller.signal.aborted ? unavailable : answer(data, key);
+    if ("error" in result && !signal?.aborted) console.warn("planner-live: completion not accepted");
+    return result;
   } catch {
     // A failed turn never switches models or silently consumes another request.
+    if (!signal?.aborted) console.warn("planner-live: upstream request failed");
     return unavailable;
   } finally {
     clearTimeout(timer);
