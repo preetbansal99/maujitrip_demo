@@ -9,6 +9,7 @@ import { buildOpenItinerary, listOpenOutings } from "@/lib/planner/open-itinerar
 import { autoGroundTurn, extractParametersFromTurn } from "./tools";
 import { checkHardGuardrails } from "./system";
 import { canonicalIdeasDestination, type GuidanceContext } from "./idea-destination";
+import { isOutlinePlace, outlinePlaceIn } from "./service-outline";
 import type { IdeaTopic } from "./openrouter-free";
 
 type ChatState = PlannerState & GuidanceContext;
@@ -33,7 +34,8 @@ const followUps = ["Compare hotels", "Show cheaper options", "What is included i
 const openFollowUps = ["Compare hotels", "What should I pack?", "Things to do"];
 
 function setSlot(state: ChatState) {
-  const slot = !state.destination ? "destination" : state.perPersonInr && !state.pax ? "pax" : !state.days ? "days"
+  const slot = state.outlineDestination ? (!state.days ? "days" : !state.pax ? "pax" : "done")
+    : !state.destination ? "destination" : state.perPersonInr && !state.pax ? "pax" : !state.days ? "days"
     : !state.pax ? "pax" : state.budgetInr == null && !state.budgetFlexible ? "budgetInr" : "done";
   state.currentSlot = slot;
   state.phase = state.ideaDestination || state.awaitingOrigin || slot === "done" ? "guiding" : "interview";
@@ -65,8 +67,7 @@ export function readTripContext(raw: unknown): ChatState | null {
     if (!origin) return null;
     state.fromCity = origin;
   }
-  // The only guidance-only city in the reviewed list is Delhi. A quoteable
-  // destination already lives in destination. Never accept a raw place name.
+  // Delhi is the only non-quotable city eligible for provider guidance.
   if (input.ideaDestination != null) {
     if (input.ideaDestination !== "Delhi" || state.destination) return null;
     state.ideaDestination = "Delhi";
@@ -94,13 +95,19 @@ export function readTripContext(raw: unknown): ChatState | null {
   }
   if (typeof input.travelStyle === "string" && styles.includes(input.travelStyle)) state.travelStyle = input.travelStyle;
   state.awaitingOrigin = input.awaitingOrigin === true;
+  if (input.outlineDestination != null) {
+    if (!isOutlinePlace(input.outlineDestination) || state.destination || state.ideaDestination ||
+        state.pendingPlace || state.pendingTopic || state.awaitingOrigin || state.budgetFlexible ||
+        state.budgetInr || state.perPersonInr) return null;
+    state.outlineDestination = input.outlineDestination;
+  }
   return setSlot(state);
 }
 
-function normalizeAnswer(text: string, state: PlannerState) {
+function normalizeAnswer(text: string, state: ChatState) {
   if (state.awaitingOrigin) return text;
   if (/^\d{1,2}$/.test(text)) {
-    if (state.currentSlot === "days") return text + " days";
+    if (state.currentSlot === "days" || state.ideaDestination === "Delhi") return text + " days";
     if (state.currentSlot === "pax") return text + " travellers";
   }
   if (/^\d[\d,]*$/.test(text) && (state.currentSlot === "budgetInr" || text.replace(/,/g, "").length >= 3))
@@ -137,6 +144,29 @@ function handoff(state: ChatState, reason: string): Turn {
     blocked: true, sources: [{ label: "Draft an enquiry", href: "/contact" }] };
 }
 
+// A service destination is neither a package nor an AI routing permission.
+// Use only the existing unpriced day structure; never invent local sights,
+// rates or a reservation. Only the text of local advice is reusable here.
+function outlineTurn(text: string, place: string, state: ChatState,
+  details: ReturnType<typeof extractParametersFromTurn>, topic?: IdeaTopic): Turn {
+  const { days, pax } = details;
+  const next = setSlot({ ...initialPlannerState(), outlineDestination: place, days, pax,
+    fromCity: details.fromCity,
+    travelStyle: /\bfriends\b/i.test(text) ? "Friends" : pax === state.pax ? state.travelStyle : null });
+  const chips = !days ? INTERVIEW_CHIPS.days : !pax ? INTERVIEW_CHIPS.pax :
+    ["Show itinerary", "What should I pack?", "Draft an enquiry"];
+  if (topic && topic !== "pacing")
+    return plain(next, advice(next, place, topic).reply, chips.filter(chip => ideaTopic(chip) !== topic));
+  if (/\b(?:price|costs?|estimate|quote|availability|how much|hotels?|fares?)\b/i.test(text) && !details.days)
+    return handoff(next, "I can help outline your visit to " + place + ", but I can’t verify fares, stays or availability there.");
+  if (!days) return plain(next, "I can sketch an unpriced trip to " + place + ". How many days would you like?", chips);
+  if (!pax) return plain(next, "How many travellers are going to " + place + " for " + days + " days?", chips);
+  if (state.days === days && state.pax === pax && !/\b(?:itinerary|repeat|plan|days?)\b/i.test(text))
+    return plain(next, "Your " + days + "-day " + place + " outline is unpriced. I can adjust the days or group size, but I can’t verify prices or availability.", chips);
+  return plain(next, buildOpenItinerary({ destination: place, days, pax, travelStyle: next.travelStyle,
+    outlineOnly: true }), chips.slice(1));
+}
+
 export function chatTurn(raw: string, state: ChatState): Turn {
   const text = normalizeAnswer(raw.trim(), state);
   const topic = ideaTopic(text);
@@ -144,7 +174,7 @@ export function chatTurn(raw: string, state: ChatState): Turn {
   // reach the catalogue reader; that reader alone can authorise a price.
   const followUp = /^(?:how much\b|how many nights\b|what(?:'s|’s| is) (?:included|excluded|the price)|are .+ included\b|what about (?:tax|gst)\b)/i.test(text);
   const needsHelp = /\b(?:human|real person|customer (?:care|support)|speak (?:to|with) (?:an? )?(?:agent|person)|talk to (?:an? )?agent|contact support|draft an enquiry)\b/i.test(text);
-  const guard = checkHardGuardrails(text, !!(state.destination || state.ideaDestination || state.pendingPlace || topic || followUp || needsHelp));
+  const guard = checkHardGuardrails(text, !!(state.destination || state.ideaDestination || state.outlineDestination || state.pendingPlace || topic || followUp || needsHelp));
   if (guard.blocked) return { ...plain(state, guard.reply!), blocked: true };
   if (/^(?:reset|start over|new (?:trip|chat)|clear trip|browse sample destinations)[.!]?$/i.test(text))
     return plain(initialPlannerState(), "Where would you like to go?", INTERVIEW_CHIPS.destination);
@@ -153,7 +183,18 @@ export function chatTurn(raw: string, state: ChatState): Turn {
   if (needsHelp)
     return handoff(state, "I can’t transfer this chat to an agent.");
 
-  if (!state.destination && !state.ideaDestination && /^(?:hello|hi|hey|namaste)[!. ]*$/i.test(text))
+  // A question about intake is not a missing answer. Explain the current
+  // step without advancing or clearing the trip. Larger groups need a quote
+  // outside the demo; don't encourage a false headcount to get past intake.
+  const asksWhy = /^why\b/i.test(text) && /\b(?:ask(?:ing)?|need|matter(?:s)?)\b/i.test(text);
+  if (state.currentSlot === "pax" && asksWhy) {
+    return { ...plain(state, "Group size affects rooms, transport and any estimate. The demo supports up to 20 travellers. For a larger group, you can draft an enquiry instead.", INTERVIEW_CHIPS.pax),
+      sources: [{ label: "Draft an enquiry", href: "/contact" }] };
+  }
+  if (state.currentSlot === "budgetInr" && asksWhy)
+    return plain(state, "A budget helps me work out what fits, but you don’t need one to get an itinerary. Choose “No budget cap” to continue without a price estimate.", INTERVIEW_CHIPS.budgetInr);
+
+  if (!state.destination && !state.ideaDestination && !state.outlineDestination && /^(?:hello|hi|hey|namaste)[!. ]*$/i.test(text))
     return plain(state, "Hi! Where would you like to go?", INTERVIEW_CHIPS.destination);
 
   // Roles are tied to this thread. Treat an answer to a pending departure
@@ -163,12 +204,26 @@ export function chatTurn(raw: string, state: ChatState): Turn {
   const originAnswer = !!(state.pendingPlace || state.ideaDestination) &&
     /^(?:(?:as |my |the )?(?:origin|departure(?: city)?|starting point)|(?:i['’]m )?leaving from there|from there)[. !]*$/i.test(text);
   const visiting = /^(?:(?:as |my |the )*(?:destination|visiting|visit)|(?:i['’]m )?going there)[. !]*$/i.test(text);
-  const direct = extractParametersFromTurn(text, { ...state, destination: null, budgetInr: null, budgetFlexible: false });
+  const namedOutline = !state.awaitingOrigin || /^plan a trip to\b/i.test(text)
+    ? outlinePlaceIn(text, state.outlineDestination) : undefined;
+  // A new service draft must never inherit the previous quote or party.
+  if (namedOutline && namedOutline !== state.outlineDestination) state = initialPlannerState();
+  let direct = extractParametersFromTurn(text, { ...state, destination: null, budgetInr: null, budgetFlexible: false });
+  const requestedGroup = /\b(\d{1,5})\s+(?:travell?ers?|adults?|people|friends|guests|pax)\b/i.exec(text);
+  if (direct.invalid && requestedGroup && Number(requestedGroup[1]) > 20)
+    return handoff(state, "I can’t estimate a trip for " + Number(requestedGroup[1]) + " travellers in this demo. Groups over 20 need a custom quote for rooms and transport.");
   if (direct.invalid) return { ...plain(state, direct.invalid), blocked: true };
   // A newly named but unknown target must not reuse the previous quote or
   // disclose the previous destination to an external provider.
   const target = /\b(?:trip to|travel to|visiting|going to|days? in|pack(?:ing)? for|travel tips for|what to see in)\s+([a-z]+(?:[ -][a-z]+)?)/i.exec(text)?.[1];
   const unknown = target && !/^(?:a|an|the|my|our|this|that|it|me|them|winter|spring|summer|autumn|fall|rain|snow|monsoon|tomorrow|next|two|three|four)\b/i.test(target);
+  if (namedOutline) return outlineTurn(text, namedOutline, state, direct, topic);
+  if (state.outlineDestination) {
+    if (!direct.destination && !direct.askOrigin && !unknown && (!delhi || origin))
+      return outlineTurn(text, state.outlineDestination, state, direct, topic);
+    state = initialPlannerState();
+    direct = extractParametersFromTurn(text, state);
+  }
   if (!state.awaitingOrigin && !delhi && !direct.destination && !direct.askOrigin
     && (unknown || resolveDepartureCity(text))) {
     const clean = { ...initialPlannerState(), fromCity: state.fromCity };
@@ -190,7 +245,18 @@ export function chatTurn(raw: string, state: ChatState): Turn {
   // without a place may be completed by a bare city, not by unrelated text.
   const requested = topic ?? (text.length <= 40 && (delhi || canonicalIdeasDestination(text)) ? state.pendingTopic : undefined);
   if (enteringDelhi || (state.ideaDestination === "Delhi" && !direct.destination && !origin && !direct.askOrigin)) {
-    const next = setSlot({ ...initialPlannerState(), ideaDestination: "Delhi", fromCity: direct.fromCity });
+    const visitingDelhi = state.ideaDestination === "Delhi";
+    const days = visitingDelhi ? direct.days : null;
+    const next = setSlot({ ...initialPlannerState(), ideaDestination: "Delhi", fromCity: direct.fromCity, days });
+    // A visit prompt asks for duration. Honour a number or day-count reply
+    // locally; no group size, quote or external advice turn is implied.
+    if (days && (days !== state.days || /\b(?:days?|nights?|din|itinerary)\b/i.test(text)) && !requested) {
+      return plain(next, "For " + days + " days in Delhi, keep the first day close to your stay. " +
+        (days > 2 ? "Use " + (days === 3 ? "the middle day" : "the next " + (days - 2) + " days") +
+          " to explore one area at a time. " : "") +
+        "Leave the last morning flexible for the journey home.",
+        ["What should I pack?", "Questions to ask the operator", "I’m leaving from Delhi"]);
+    }
     if (requested) return advice(next, "Delhi", requested);
     // A sentence expressing a visit is more specific than the bare city
     // prompt. Romanized Hindi uses the same small, local advisory intent;

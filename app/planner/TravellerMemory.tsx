@@ -1,17 +1,18 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type FormEvent } from "react";
 import Link from "@/components/PageLink";
-import { X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 import { sensitiveTripText } from "@/lib/ai/chat-privacy";
 import { PRIVACY_MESSAGE } from "./chat-store";
 
 export function TravellerMemory({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [memoryText, setMemoryText] = useState("");
-  const [memoryNoteInput, setMemoryNoteInput] = useState("");
-  const [memorySavedBanner, setMemorySavedBanner] = useState(false);
-  const [memoryError, setMemoryError] = useState("");
-  const [signedOut, setSignedOut] = useState<boolean | null>(null);
-  const [saving, setSaving] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [note, setNote] = useState("");
+  const [draft, setDraft] = useState("");
+  const [status, setStatus] = useState<"loading" | "failed" | "guest" | "ready">("loading");
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+
   useEffect(() => {
     const panel = dialog.current;
     if (!open || !panel) return;
@@ -20,92 +21,109 @@ export function TravellerMemory({ open, onClose }: { open: boolean; onClose: () 
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
-    let current=true;
-    fetch("/api/ai/memory",{cache:"no-store"}).then(async r=>{
-      if(r.status===401) {if(current){setSignedOut(true);setMemoryText(""); setMemoryError("");}return;}
-      if(!r.ok)throw Error();const data=(await r.json()) as {memory?: string};
-      if(current){setSignedOut(false);setMemoryText(data.memory || ""); setMemoryError("");}
-    }).catch(()=>{if(current)setMemoryError("Could not load travel preferences.");});
-    return ()=>{current=false;};
-  },[open]);
+    if (!open || status !== "loading") return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      controller.abort();
+      setStatus("failed");
+    }, 8000);
+    async function load() {
+      try {
+        const response = await fetch("/api/ai/memory", {
+          cache: "no-store", signal: controller.signal, redirect: "error",
+        });
+        if (controller.signal.aborted) return;
+        if (response.status === 401) { setStatus("guest"); return; }
+        if (!response.ok) throw Error();
+        const data = await response.json() as { memory?: string };
+        if (controller.signal.aborted) return;
+        setNote(data.memory ?? "");
+        setStatus("ready");
+      } catch {
+        if (!controller.signal.aborted) setStatus("failed");
+      } finally { clearTimeout(timer); }
+    }
+    void load();
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [open, status]);
 
-  async function handleSaveMemoryNote(e: React.FormEvent) {
-    e.preventDefault();
-    if (saving || !memoryNoteInput.trim()) return;
-    if (sensitiveTripText(memoryNoteInput)) { setMemoryError(PRIVACY_MESSAGE); return; }
+  function close() {
+    // Close before React removes the node so the native dialog can restore focus,
+    // including when preferences were opened from inside the mobile drawer.
+    dialog.current?.close();
+    onClose();
+  }
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (saving || !draft.trim()) return;
+    if (sensitiveTripText(draft)) { setError(PRIVACY_MESSAGE); return; }
     setSaving(true);
+    setError("");
     try {
-      const res = await fetch("/api/ai/memory", {
-        method: "POST",
+      const response = await fetch("/api/ai/memory", {
+        method: "POST", redirect: "error",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ append: memoryNoteInput.trim() }),
+        body: JSON.stringify({ append: draft.trim() }),
       });
-      if(res.status===401){setSignedOut(true);setMemoryText("");return}
-      const data = (await res.json()) as { ok?: boolean; memory?: string };
-      if (data.ok && data.memory) {
-        setMemoryError("");
-        setMemoryText(data.memory);
-        setMemoryNoteInput("");
-        setMemorySavedBanner(true);
-        setTimeout(() => setMemorySavedBanner(false), 3000);
-      } else setMemoryError("Could not save. Use a short nonpersonal travel preference.");
-    } catch {setMemoryError("Could not save this preference.");} finally {setSaving(false);}
+      if (response.status === 401) {
+        setStatus("guest");
+        setNote("");
+        setDraft("");
+        return;
+      }
+      const data = await response.json() as { ok?: boolean; memory?: string };
+      if (response.ok && data.ok && data.memory) {
+        setNote(data.memory);
+        setDraft("");
+        setSaved(true);
+      } else {
+        setError(response.status === 409 ? "Your preference notes are full." :
+          response.status === 400 ? "Use a short travel preference without personal details." : "Couldn’t save this preference.");
+      }
+    } catch { setError("Couldn’t save this preference."); }
+    finally { setSaving(false); }
   }
 
   if (!open) return null;
   return (
-    <dialog ref={dialog} aria-label="Travel preferences" className="planner-dialog"
-      onCancel={onClose}
-      onClick={e=>{ if(e.target===e.currentTarget)onClose() }}>
-      <div className="relative p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-[color:var(--plan-ink)]">Travel preferences</h2>
-          <button
-            type="button"
-            aria-label="Close memory"
-            onClick={onClose}
-            className="rounded-full p-1.5 text-gray-500 hover:bg-[var(--plan-paper)] cursor-pointer"
-          >
-            <X size={17} />
+    <dialog ref={dialog} aria-labelledby="preferences-heading" className="planner-dialog planner-preferences"
+      onCancel={event => { event.preventDefault(); close(); }}
+      onClick={event => { if (event.target === event.currentTarget) close(); }}>
+      <div>
+        <header>
+          <h2 id="preferences-heading">Travel preferences</h2>
+          <button type="button" aria-label="Close travel preferences" onClick={close} className="planner-icon">
+            <X size={19} aria-hidden="true" />
           </button>
-        </div>
-        {signedOut === null ? (
-          !memoryError && <p role="status" className="my-3">Loading your preferences…</p>
-        ) : signedOut ? (
-          <p className="my-3"><Link className="font-semibold underline" href="/account">Log in or sign up</Link> to save travel preferences.</p>
-        ) : <>
-        <p className="mt-1 text-sm text-[color:var(--plan-muted)]">
-          Save a note to your demo account, like “I prefer early flights.” Leave out personal and payment details.
-        </p>
-        <pre className="mt-3 rounded-xl bg-[var(--plan-paper)] p-3.5 text-sm text-[color:var(--plan-ink)] whitespace-pre-wrap font-sans">
-          {memoryText || "No preferences saved yet."}
-        </pre>
-        <form onSubmit={handleSaveMemoryNote} className="mt-3 flex gap-2">
-          <input
-            type="text"
-            value={memoryNoteInput}
-            onChange={(e) => setMemoryNoteInput(e.target.value)}
-            placeholder="Add a travel preference"
-            aria-label="New travel preference"
-            maxLength={200}
-            className="flex-1 min-w-0 rounded-xl bg-[var(--plan-paper)]/60 px-3.5 py-2.5 text-[15px] outline-none placeholder:text-gray-500"
-          />
-          <button
-            type="submit"
-            disabled={saving || !memoryNoteInput.trim()}
-            className="shrink-0 rounded-full bg-[var(--plan-ink)] px-4 py-2.5 text-[15px] font-bold text-white hover:bg-[#364245] cursor-pointer"
-          >
-            {saving ? "Saving…" : "Save"}
-          </button>
-        </form>
+        </header>
+        {status === "loading" && <p role="status">Loading your preferences…</p>}
+        {status === "failed" && <>
+          <p role="alert">Couldn’t load your preferences. Your chat is still here.</p>
+          <button className="planner-note-action" type="button" onClick={() => setStatus("loading")}>Try again</button>
         </>}
-        {memoryError && <p role="alert" className="text-red-700">{memoryError}</p>}
-        {memorySavedBanner && (
-          <p className="mt-2 text-sm font-semibold text-[color:var(--plan-ink)]">
-            Preference saved to your account.
-          </p>
-        )}
+        {status === "guest" && <>
+          <p>You can plan without an account. Log in to save preferences like “I prefer early flights.”</p>
+          <div className="planner-note-choices">
+            <button type="button" onClick={close}>Not now</button>
+            <Link className="planner-note-action" href="/account">Log in or sign up <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          </div>
+        </>}
+        {status === "ready" && <>
+          <p id="preference-tip">Save a note to your demo account. Leave out personal and payment details.</p>
+          <p className="planner-note">{note || "No preferences saved yet."}</p>
+          <form onSubmit={save}>
+            <input type="text" value={draft} required autoComplete="off" readOnly={saving}
+              onChange={event => { setDraft(event.target.value); setSaved(false); setError(""); }}
+              placeholder="I prefer early flights" aria-label="New travel preference"
+              aria-describedby={error ? "preference-tip preference-error" : "preference-tip"} maxLength={200} />
+            <button type="submit" className="planner-note-action" disabled={saving || !draft.trim()}>
+              {saving ? "Saving…" : "Save"}
+            </button>
+          </form>
+          {error && <p id="preference-error" role="alert">{error}</p>}
+          {saved && <p role="status">Preference saved to your account.</p>}
+        </>}
       </div>
     </dialog>
   );

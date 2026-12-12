@@ -15,10 +15,16 @@
 | Destination / detail / guide | `app/holidays/`, `app/blog/` | Existing catalogue or guide data, local links, real slugs, photo card and route patterns |
 | Search / service | `components/studio-services/ServicePage.tsx`; `app/flights/`, `app/hotels/`, `app/bus/` | Shared compact hero and paper results; native GET forms, date and party context, route details and honest empty states |
 | Experience discovery | `app/activities/` with the same service shell | Actual package inclusions, destination filters and links to source itineraries; no independent tickets |
-| Planner / account | `app/planner/`, `app/account/` | Single chat composer, guest planning, optional budget, private saved trips; no model picker |
+| Planner / account | `app/planner/`, `app/account/`; [Studio planner handoff](docs/redesign/PLANNER-STUDIO.md) | Studio paper and type; one guest-ready composer, optional budget, private saved trips; no model picker |
 | Contact / policy | `app/contact/`, `components/StaticInfoPage.tsx` | Shared editorial shell, readable text, draft-only contact unless delivery is implemented |
 
 For service pages, use the common [service design rules](docs/redesign/SERVICE-PAGES.md) but preserve the controls that the service actually needs: airport/round-trip, stay dates/rooms, bus direction, or experience filters. Keep search immediately usable and reveal only secondary copy. Add a useful inbound link from the right parent page and a clean return route. Add primary navigation links only when they are top-level tasks. Demo prices are indicative; dates are preferences, not inventory. Do not invent a booking, payment, shipment, marketing signup, or live model response.
+
+## Planner design (preview until approved for release)
+- Use the scenic Studio welcome only for an empty chat; keep conversation and itinerary views quiet, with persistent trip context and a reachable message box. Never delay the composer for an entrance animation.
+- Make planning suggestions, published evidence, and sample estimates visually distinguishable. Keep service-to-planner drafts editable and unsent; places with catalogue links but no package data can only get unpriced guidance.
+- **Candidate, live-only chat:** Send and Regenerate use the free router, with the OpenRouter data-use notice before Send. Surface outages with an inline retry status, not a scripted message or a model picker. Old transcripts stay readable and are not forwarded silently. Model text never grants pricing or booking controls.
+- Follow [the chatbot kit release gate and verification list](docs/redesign/PLANNER-STUDIO.md) before publishing.
 
 ## Motion
 - **Shipped:** Page-open hero timing is badge → both headline lines as one → supporting line → search; heading wait 317 ms, rise/fade 617 ms. Menu landscape settles from ~1.075× over ~1.32 s; links arrive in order at 167/250/300/383/450 ms. Carousel image crossfade is ~1.15 s; copy and slide controls stay independent. Use existing patterns before adding variants.

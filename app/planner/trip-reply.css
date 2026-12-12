@@ -1,0 +1,175 @@
+/* Keep the transcript quiet. The route is a single page, not a stack of cards.
+   Numbered days remain in document order with no animation or inner scroll. */
+.trip-reply {
+  container: reply / inline-size;
+  color: var(--plan-ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.trip-reply strong { font-weight: 600; }
+.trip-reply h3 { font: 500 1.2rem/1.3 var(--plan-display); letter-spacing: -.025em; }
+.trip-reply .planner-response > * + * { margin-top: .72em; }
+.trip-reply .planner-response :is(ol,ul) { padding-inline-start: 1.4em; list-style-type: decimal; }
+.trip-reply .planner-response ul { list-style-type: disc; }
+.trip-reply .planner-response li + li { margin-top: .35em; }
+.trip-reply .planner-response a, .trip-reply__links a, .trip-reply .planner-sources a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--plan-muted) 48%, transparent);
+  text-underline-offset: .2em;
+}
+.trip-reply .planner-live small,
+.trip-reply .planner-local-note { display: block; margin-top: 8px; font-size: .84rem; color: var(--plan-muted); }
+.trip-reply .planner-live .planner-response { white-space: pre-line; }
+.trip-reply__table { overflow-x: auto; max-width: 100%; }
+.trip-reply__table:focus-visible { outline: 2px solid var(--plan-ink); outline-offset: 2px; }
+.trip-reply__table table { width: 100%; font-size: .94rem; text-align: left; border-collapse: collapse; }
+.trip-reply__table :is(td, th) {
+  min-width: 7.5rem;
+  padding: 10px 14px;
+  vertical-align: top;
+  border-block-end: 1px solid var(--plan-line);
+}
+.trip-reply__table th { font-weight: 600; background: var(--plan-paper); }
+.trip-reply .planner-sources, .trip-reply__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 6px;
+  font-size: .875rem;
+  color: var(--plan-muted);
+}
+.trip-reply .planner-sources a, .trip-reply__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  max-width: 100%;
+  padding-block: 8px;
+  color: var(--plan-ink);
+  line-height: 1.4;
+}
+
+/* Allow the rail to open at tablet sizes without pinching the day column. */
+.trip-reply .planner-sheet,
+.trip-reply .planner-budget {
+  background: var(--v-white);
+  padding: clamp(16px, 4cqi, 30px);
+  border: 1px solid var(--plan-line);
+  border-radius: 20px;
+}
+.trip-reply > * + :is(.planner-sheet,.planner-budget,.trip-reply__matches,.trip-reply__stays) { margin-top: 18px; }
+.trip-reply__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 4cqi, 30px);
+}
+.trip-reply__heading > div { min-width: 0; }
+.trip-reply__heading h2 {
+  font: 500 clamp(1.6rem, 5.1cqi, 2.3rem)/1.1 var(--plan-display);
+  letter-spacing: -.042em;
+  text-wrap: balance;
+}
+.trip-reply__heading p { margin-top: 8px; font-size: .93rem; color: var(--plan-muted); }
+.trip-reply__heading img {
+  width: clamp(76px, 26cqi, 144px);
+  height: clamp(76px, 20cqi, 100px);
+  flex: none;
+  border-radius: 13px;
+  object-fit: cover;
+}
+.trip-reply__note, .trip-reply__facts {
+  margin-block: 18px 6px;
+  font-size: .91rem;
+  color: var(--plan-muted);
+}
+.trip-reply__facts { display: grid; gap: 10px; }
+.trip-reply__facts > div, .trip-reply .planner-days li {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0 12px;
+}
+.trip-reply__facts dd { color: var(--plan-ink); }
+.trip-reply__facts dd strong { font-size: 1.05rem; }
+.trip-reply .planner-days { margin-top: 18px; list-style: none; padding: 0; }
+.trip-reply .planner-days li {
+  grid-template-columns: 4.4rem minmax(0, 1fr);
+  border: 0;
+  border-top: 1px solid var(--plan-line);
+  padding-block: 14px;
+  font-size: .97rem;
+}
+.trip-reply .planner-days li:last-child { padding-bottom: 0; }
+.trip-reply__day { font-weight: 550; white-space: nowrap; }
+.trip-reply__city { display: inline-block; margin-inline-start: .65em; color: var(--plan-muted); font-size: .85rem; }
+.trip-reply .planner-days strong + span + p, .trip-reply .planner-days strong + p { margin-top: 5px; }
+.trip-reply__save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  border-top: 1px solid var(--plan-line);
+  margin-top: 16px;
+  padding-top: 18px;
+  font-size: .87rem;
+  color: var(--plan-muted);
+}
+.trip-reply__save > div { display: flex; align-items: center; flex-wrap: wrap; margin: 0; gap: 6px 14px; }
+.trip-reply__save > div > * { margin: 0; }
+.trip-reply__save a { display: inline-flex; align-items: center; color: var(--plan-ink); min-height: 44px; }
+.trip-reply .planner-budget > p { margin-top: .5rem; }
+.trip-reply .planner-budget .trip-reply__facts { margin-bottom: 0; }
+.trip-reply .planner-match, .trip-reply__stays li, .trip-reply__rate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+.trip-reply .planner-match, .trip-reply__stays li {
+  padding: 14px 0;
+  border: 0;
+  border-radius: 0;
+  border-block-start: 1px solid var(--plan-line);
+}
+.trip-reply__stays h3 { margin-bottom: 12px; }
+.trip-reply .planner-match > div:first-child, .trip-reply__stays li > div {
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+.trip-reply .planner-match a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.trip-reply .planner-match p, .trip-reply__stays p {
+  font-size: .88rem;
+  color: var(--plan-muted);
+}
+.trip-reply__rate, .trip-reply__stays li > span { font-size: .91rem; font-weight: 550; }
+.trip-reply .planner-match button, .trip-reply .trip-reply__save button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 18px;
+  background: var(--plan-ink);
+  color: var(--v-white);
+  font: 550 .89rem/1.4 var(--v-font);
+  border-radius: 100px;
+}
+.trip-reply button:disabled { opacity: .7; }
+@media (hover: hover) and (pointer: fine) {
+  .trip-reply a:hover { text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: .2em; }
+  .trip-reply .planner-match button:enabled:hover,
+  .trip-reply .trip-reply__save button:enabled:hover { background: var(--plan-muted); }
+}
+@container reply (max-width: 28rem) {
+  .trip-reply__facts > div { grid-template-columns: minmax(0, 1fr); }
+  .trip-reply .planner-days li { grid-template-columns: 3.75rem minmax(0, 1fr); gap: 0 6px; }
+  .trip-reply__day { font-size: .9rem; line-height: 1.68; }
+  .trip-reply__city { display: block; margin: 2px 0; }
+  .trip-reply__rate { width: 100%; }
+}
+@container reply (max-width: 19rem) {
+  .trip-reply__heading img { display: none; }
+  .trip-reply .planner-days li { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+}

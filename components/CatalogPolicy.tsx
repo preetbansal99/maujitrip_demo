@@ -35,6 +35,10 @@ export default async function CatalogPolicy({section}:{section:keyof typeof page
           </nav>}
           <section aria-label="MaujiTrip policy summary" className="mt-read-text">
             <p className="mt-read-deck">{page.note}</p>
+            {section === "privacy" && <article id="studio-planner-privacy">
+              <h2>Studio trip planner</h2>
+              <p className="mt-read-body">When you send in the Studio planner, OpenRouter and its AI provider process your message and recent AI conversation to reply. Chats from before live AI was added are not sent automatically. Browser history and account-saved preferences are separate. Don’t enter passwords, contact details, payment information or identity documents.</p>
+            </article>}
             {rows.length ? rows.map(row => <article key={row.slug} id={row.slug} tabIndex={-1}>
               <h2>{row.heading}</h2>
               <p className="mt-read-body">{row.body}</p>

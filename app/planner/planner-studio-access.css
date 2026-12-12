@@ -1,0 +1,160 @@
+/* Planner tools stay quiet against the conversation. The mobile drawer and
+   desktop rail share a single visual language, keyboard order and data source. */
+.planner-shell .planner-sidebar {
+  padding: env(safe-area-inset-top) 16px max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: var(--plan-paper);
+  border-right: 1px solid var(--plan-line);
+}
+.planner-sidebar .planner-brand { min-height: 80px; padding-inline: 4px 0; }
+.planner-sidebar .v-wordmark { font-size: .78rem; gap: 8px; padding-right: 0; }
+.planner-sidebar .v-wordmark svg { width: 32px; height: 32px; }
+.planner-sidebar .planner-icon { border-radius: 50%; width: 44px; height: 44px; }
+.planner-sidebar .planner-nav-item {
+  min-height: 44px;
+  border-radius: 100px;
+  padding-inline: 14px;
+  font-size: .89rem;
+  line-height: 1.35;
+  font-weight: 500;
+}
+.planner-sidebar .planner-new {
+  color: var(--v-white);
+  background: var(--plan-ink);
+  margin-block: 4px 12px;
+}
+.planner-sidebar > h2 {
+  font: 500 1.17rem/1.25 var(--plan-display);
+  color: var(--plan-ink);
+  letter-spacing: -.035em;
+  border-top: 1px solid var(--plan-line);
+  margin: 16px 0 12px;
+  padding: 22px 12px 0;
+}
+.planner-sidebar .planner-search {
+  border: 1px solid var(--plan-line);
+  background: var(--v-white);
+  color: var(--plan-muted);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.planner-sidebar .planner-search input { min-height: 44px; color: var(--plan-ink); font-weight: 400; }
+.planner-sidebar .planner-search input::placeholder { color: var(--plan-muted); opacity: 1; }
+.planner-sidebar .planner-search:focus-within {
+  border-color: var(--plan-ink);
+  box-shadow: 0 0 0 1px var(--plan-ink);
+}
+.planner-shell .planner-search input:focus-visible { outline: none; }
+.planner-sidebar .planner-history-empty { padding: 6px 12px; font-size: .84rem; color: var(--plan-muted); }
+.planner-sidebar .planner-history { min-height: 54px; }
+.planner-sidebar .planner-row { border-radius: 14px; }
+.planner-row > [data-select-chat] { padding-block: 9px; font-size: .875rem; line-height: 1.45; }
+.planner-row > [data-select-chat] :is(span, small) { display: block; overflow: hidden; text-overflow: ellipsis; }
+.planner-row > [data-select-chat] small { margin-top: 2px; font-size: .765rem; color: var(--plan-muted); }
+.planner-row > [aria-current] span { font-weight: 550; }
+.planner-sidebar .planner-row > button:first-child { min-height: 44px; }
+.planner-sidebar .planner-row > button:last-child { width: 44px; height: 44px; flex: none; border-radius: 50%; }
+.planner-sidebar .planner-sidebar-bottom { border-color: var(--plan-line); margin-top: 16px; padding-top: 16px; }
+.planner-sidebar-bottom > p { font-size: .775rem; line-height: 1.5; margin-bottom: 8px; }
+
+/* The visual viewport changes separately from the page on a phone keyboard. */
+.planner-shell .planner-drawer {
+  top: var(--planner-keyboard-top, 0px);
+  bottom: auto;
+  height: var(--planner-keyboard-height, 100dvh);
+  max-height: 100dvh;
+  padding: 0;
+  border: none;
+}
+.planner-drawer .planner-sidebar { border: none; }
+.planner-shell[data-keyboard-open] .planner-sidebar .planner-history { flex: none; overflow: visible; }
+.planner-shell :is(.planner-preferences, .planner-delete) {
+  top: var(--planner-keyboard-top, 0px);
+  bottom: calc(100dvh - var(--planner-keyboard-height, 100dvh) - var(--planner-keyboard-top, 0px));
+  max-height: min(90dvh, var(--planner-keyboard-height, 90dvh) - 28px);
+  background: var(--plan-paper);
+  border: none;
+  padding: 0;
+  border-radius: 22px;
+}
+.planner-shell :is(.planner-preferences, .planner-delete) > div { padding: clamp(18px, 4vw, 26px); }
+.planner-shell :is(.planner-preferences, .planner-delete) h2 {
+  margin: 0;
+  color: var(--plan-ink);
+  font: 500 clamp(1.36rem, 4vw, 1.65rem)/1.18 var(--plan-display);
+  letter-spacing: -.045em;
+}
+.planner-shell :is(.planner-preferences, .planner-delete) p {
+  color: var(--plan-muted);
+  line-height: 1.5;
+  font-size: .9rem;
+  margin-top: 12px;
+}
+.planner-preferences header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.planner-preferences header button { border-radius: 50%; }
+.planner-preferences .planner-note {
+  padding: 14px;
+  border-radius: 14px;
+  max-height: 24dvh;
+  background: var(--v-white);
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+.planner-preferences form, .planner-preferences .planner-note-choices, .planner-delete > div > div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.planner-preferences form input {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1 1 155px;
+  border: 1px solid var(--plan-line);
+  border-radius: 14px;
+  background: var(--v-white);
+  padding: 10px 14px;
+}
+.planner-preferences .planner-note-action, .planner-note-choices button, .planner-delete button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 500 .89rem/1.35 var(--v-font);
+  border: 1px solid var(--plan-line);
+  border-radius: 100px;
+  padding: 10px 16px;
+}
+.planner-preferences .planner-note-action {
+  color: var(--v-white);
+  background: var(--plan-ink);
+  border-color: var(--plan-ink);
+}
+.planner-preferences [role="alert"] + .planner-note-action { margin-top: 16px; }
+.planner-shell .planner-preferences [role="alert"] { color: var(--plan-error); }
+@media (max-width: 23rem) {
+  .planner-preferences .planner-note-choices > *, .planner-preferences form > * { width: 100%; flex-basis: 100%; }
+}
+@media (max-width: 53.999rem), (any-pointer: coarse) {
+  .planner-sidebar .planner-row > button:last-child { opacity: 1; }
+}
+@media (max-height: 34rem) {
+  .planner-sidebar .planner-brand { min-height: 58px; }
+  .planner-sidebar > h2 { padding-top: 12px; margin-block: 8px; }
+  .planner-sidebar .planner-history { flex: none; max-height: none; overflow-y: visible; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .planner-shell .planner-sidebar .planner-new:hover { background: #364245; }
+  .planner-sidebar .planner-search:hover:not(:focus-within) { background: var(--v-white); border-color: var(--plan-muted); }
+  .planner-preferences .planner-note-action:not(:disabled):hover { background: #364245; }
+  .planner-preferences .planner-note-choices button:hover, .planner-delete button:first-child:hover { background: var(--chat-hover); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .planner-drawer[open] { animation: planner-slide-in .34s var(--v-ease); }
+  @keyframes planner-slide-in { from { opacity: .5; transform: translateX(-22px); } }
+  /* Move the panel, not its scrollable contents: no transient scrollbar. */
+  .planner-shell :is(.planner-preferences, .planner-delete)[open] { animation: planner-reveal .23s var(--v-ease); }
+  .planner-shell :is(.planner-preferences, .planner-delete)[open] > div { animation: none; }
+}

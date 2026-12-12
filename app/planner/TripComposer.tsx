@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowUp, ChevronRight, Globe2, Plus, Square, X } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Globe2, Plus, Square, X } from "lucide-react";
 import { sensitiveTripText } from "@/lib/ai/chat-privacy";
 import { demoPackages } from "@/data/inventory";
 import { INTERVIEW_CHIPS } from "@/lib/planner/engine";
@@ -26,6 +26,8 @@ const SAMPLE_TRIPS = [
 });
 
 interface Props {
+  ready?: boolean;
+  onEdit?: () => void;
   loading: boolean;
   starter: boolean;
   placeholder: string;
@@ -36,7 +38,7 @@ interface Props {
 }
 
 // Keep drafts out of localStorage and avoid re-rendering the transcript on each keystroke.
-export function TripComposer({ loading, starter, placeholder, starterDraft = "", onSend, onStop, planToPrompt }: Props) {
+export function TripComposer({ ready = true, onEdit, loading, starter, placeholder, starterDraft = "", onSend, onStop, planToPrompt }: Props) {
   const [edited, setValue] = useState<string>();
   const value = edited ?? starterDraft;
   const [error, setError] = useState("");
@@ -45,7 +47,7 @@ export function TripComposer({ loading, starter, placeholder, starterDraft = "",
 
   function submit() {
     const text = value.trim();
-    if (!text || loading) return;
+    if (!text || !ready || loading) return;
     if (sensitiveTripText(text)) {
       setError(PRIVACY_MESSAGE);
       field.current?.focus();
@@ -61,8 +63,9 @@ export function TripComposer({ loading, starter, placeholder, starterDraft = "",
   }
 
   function choose(text: string) {
-    if (loading) return;
+    if (!ready || loading) return;
     tools.current?.close();
+    setError("");
     onSend(text);
   }
 
@@ -72,7 +75,7 @@ export function TripComposer({ loading, starter, placeholder, starterDraft = "",
       onSubmit={e => { e.preventDefault(); submit(); }}
     >
       <button type="button" aria-label="Add trip details" title="Destinations and sample trips"
-        aria-haspopup="dialog" disabled={loading}
+        aria-haspopup="dialog" disabled={!ready || loading}
         className="planner-icon planner-add" onClick={() => tools.current?.showModal()}>
         <Plus size={22} aria-hidden="true" />
       </button>
@@ -82,13 +85,15 @@ export function TripComposer({ loading, starter, placeholder, starterDraft = "",
         aria-label="Describe your trip"
         aria-describedby={error ? "planner-input-error planner-data-use" : "planner-data-use"}
         aria-invalid={!!error}
-        placeholder={placeholder}
+        disabled={!ready}
+        placeholder={ready ? placeholder : "Loading planner…"}
         rows={1}
-        maxLength={3800}
+        maxLength={4000}
         value={value}
         enterKeyHint="send"
         onChange={e => {
           const node = e.currentTarget;
+          onEdit?.();
           setValue(node.value);
           setError("");
           node.style.height = "auto";
@@ -109,23 +114,24 @@ export function TripComposer({ loading, starter, placeholder, starterDraft = "",
         </button>
       ) : (
         <button key="send" type="submit" className="planner-send" aria-label="Send" aria-describedby="planner-data-use"
-          disabled={!value.trim()} title="Send">
-          <ArrowUp size={21} strokeWidth={2.4} aria-hidden="true" />
+          disabled={!ready || !value.trim()} title="Send">
+          <ArrowUpRight size={22} strokeWidth={2} aria-hidden="true" />
         </button>
       )}
     </form>
-    <p className="planner-data-use" id="planner-data-use">For signed-in travel tips, only your destination and topic go to OpenRouter.</p>
+    <p className="planner-data-use" id="planner-data-use">OpenRouter and its AI providers receive recent messages to answer you. Leave out personal details.</p>
     {error && <p role="alert" id="planner-input-error">{error}</p>}
     {starter && (
-      <div className="planner-chips" role="group" aria-label="Choose a destination">
+      <div className="planner-chips planner-starters" role="group" aria-label="Choose a destination">
         {STARTERS.map(({ label, art }) =>
-          <button type="button" key={label} className="planner-chip" onClick={() => choose(label)}>
+          <button type="button" key={label} className="planner-chip" disabled={!ready}
+            aria-describedby="planner-data-use" onClick={() => choose(label)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/images/trips/${art}.webp`} width={26} height={26} alt="" decoding="async" />{label}
           </button>
         )}
-        <button type="button" className="planner-chip" aria-haspopup="dialog" onClick={() => tools.current?.showModal()}>
-          <Globe2 size={16} aria-hidden="true"/>{'All ' + INTERVIEW_CHIPS.destination.length + ' destinations'}
+        <button type="button" className="planner-chip" aria-haspopup="dialog" disabled={!ready} onClick={() => tools.current?.showModal()}>
+          <Globe2 size={16} aria-hidden="true"/>More places
         </button>
       </div>
     )}
@@ -138,7 +144,7 @@ export function TripComposer({ loading, starter, placeholder, starterDraft = "",
             <X size={19} />
           </button>
         </div>
-        <p>Pick a destination to plan your trip one step at a time.</p>
+        <p>Choosing a place or a sample trip sends it and recent messages to OpenRouter and its AI providers.</p>
         <div className="planner-chips">
           {INTERVIEW_CHIPS.destination.map(place =>
             <button type="button" className="planner-chip" key={place} onClick={() => choose(place)}>{place}</button>

@@ -1,5 +1,6 @@
 import { sensitiveTripText } from "@/lib/ai/chat-privacy";
 import { canonicalIdeasDestination, type GuidanceContext } from "@/lib/ai/idea-destination";
+import { isOutlinePlace } from "@/lib/ai/service-outline";
 import { initialPlannerState, INTERVIEW_CHIPS, type PlannerState, type TripPlan } from "@/lib/planner/engine";
 import type { FeasibilityResult, HolidayPackage, HotelItem } from "@/data/inventory";
 
@@ -14,6 +15,8 @@ export interface ThreadMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
+  // Both halves of a successful Studio exchange, never a legacy tip or draft.
+  source?: "studio-live";
   before?: Context;
   flaky?: boolean;
   plan?: TripPlan;
@@ -74,6 +77,7 @@ function context(value: unknown): Context {
     currentSlot: ["destination", "days", "pax", "budgetInr", "done"].includes(state.currentSlot) ? state.currentSlot : "destination",
     destination: state.destination === "Delhi" ? null : validPlace(state.destination) ?? null,
     ideaDestination: validPlace(state.ideaDestination),
+    outlineDestination: isOutlinePlace(state.outlineDestination) ? state.outlineDestination : undefined,
     pendingPlace: validPlace(state.pendingPlace),
     pendingTopic: state.pendingTopic === "packing" || state.pendingTopic === "pacing" || state.pendingTopic === "planning"
       ? state.pendingTopic : undefined,
@@ -157,11 +161,17 @@ function attachments(value: ThreadMessage): Partial<ThreadMessage> {
 function restoreMessage(m: ThreadMessage): ThreadMessage[] {
   if (!m || typeof m.id !== "string" || typeof m.content !== "string" || !["user", "assistant"].includes(m.role)) return [];
   const { id, role, content } = m;
+  if (sensitiveTripText(content)) return [];
+  // Transcript provenance is for selecting recent context, not authorisation.
+  // Don't reinstate cards, links or a separate legacy tip as model output.
+  if (m.source === "studio-live" && id !== WELCOME && !m.flaky) {
+    const turn: ThreadMessage = { id, role, content, source: "studio-live" };
+    if (role === "user" && m.before) turn.before = context(m.before);
+    return [turn];
+  }
   if (role === "user") {
-    if (sensitiveTripText(content)) return [];
     return [{ id, role, content, before: m.before ? context(m.before) : undefined }];
   }
-  if (sensitiveTripText(content)) return [];
   return [{ id, role, content, flaky: !!m.flaky, ideaDestination: validPlace(m.ideaDestination),
     ...provenance(m), ...attachments(m) }];
 }
@@ -182,7 +192,7 @@ export function readNotebook(scope?: string): Notebook {
         const plannerState = context(s.plannerState);
         // The prior release kept Delhi on the reply only. Recover that single
         // safe hint, not any quote, account field or previous AI preference.
-        if (!plannerState.destination && !plannerState.pendingPlace && !plannerState.ideaDestination &&
+        if (!plannerState.destination && !plannerState.pendingPlace && !plannerState.ideaDestination && !plannerState.outlineDestination &&
             messages.at(-1)?.ideaDestination === "Delhi") plannerState.ideaDestination = "Delhi";
         const chips = validChips(s.chips);
         // Upgrade the old amount-only prompt without replaying a stored turn
@@ -223,6 +233,80 @@ export function replyText(msg: ThreadMessage): string {
   for (const h of msg.hotels ?? []) lines.push(h.name + ", " + h.city + ": " + rupees(h.pricePerNight) + "/night · " + h.mealPlan);
   for (const p of msg.packages ?? []) lines.push(p.title + " · " + p.durationDays + " days · " + rupees(p.pricePerPerson) + "/person");
   return lines.join("\n");
+}
+
+type StudioLiveFailure = "not_configured" | "rate_limited" | "unavailable" | "invalid_request";
+
+export class StudioLiveError extends Error {
+  constructor(readonly code: StudioLiveFailure) {
+    super(code);
+    this.name = "StudioLiveError";
+  }
+}
+
+function validLiveText(text: unknown, max: number): text is string {
+  return typeof text === "string" && text.length <= max && !!text.trim() && !sensitiveTripText(text);
+}
+
+// A legacy chat was saved on the promise that its transcript would stay local.
+// Include only complete new exchanges from this chat and the deliberate Send
+// or Retry. Never forward the welcome, an interrupted prompt, cards or notes.
+function studioRequestBody(history: ThreadMessage[]) {
+  const current = history.at(-1);
+  if (current?.role !== "user" || !validLiveText(current.content, 4000))
+    throw new StudioLiveError("invalid_request");
+  const messages = [{ role: current.role, content: current.content.trim() }] as Pick<ThreadMessage, "role" | "content">[];
+  let remaining = 12_000 - messages[0].content.length;
+  for (let i = history.length - 2; i >= 1 && messages.length < 11; i--) {
+    const reply = history[i], prompt = history[i - 1];
+    if (reply.role !== "assistant" || prompt.role !== "user" || reply.id === WELCOME ||
+        reply.source !== "studio-live" || prompt.source !== "studio-live" || reply.flaky || prompt.flaky ||
+        !validLiveText(prompt.content, 4000) || !validLiveText(reply.content, 8000)) continue;
+    remaining -= prompt.content.length + reply.content.length;
+    if (remaining < 0) break;
+    messages.unshift({ role: "user", content: prompt.content }, { role: "assistant", content: reply.content });
+    i--;
+  }
+  // Control characters expand when escaped, even below the character cap.
+  const encoder = new TextEncoder();
+  let body = JSON.stringify({ messages });
+  while (messages.length > 1 && encoder.encode(body).length > 65_536) {
+    messages.splice(0, 2);
+    body = JSON.stringify({ messages });
+  }
+  return body;
+}
+
+/** One explicit send = one first-party request. Failures belong to the UI,
+ * never to chat history, and never trigger a scripted answer or paid retry. */
+export async function requestStudioLiveReply(chat: ChatSession, signal: AbortSignal): Promise<ChatSession> {
+  try {
+    signal.throwIfAborted();
+    const response = await fetch("/api/ai/planner-live", {
+      method: "POST", signal, redirect: "error", cache: "no-store",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+      body: studioRequestBody(chat.messages),
+    });
+    if (!response.headers.get("content-type")?.includes("application/json")) throw new StudioLiveError("unavailable");
+    const data = await response.json() as { reply?: unknown; error?: unknown } | null;
+    signal.throwIfAborted();
+    if (response.status !== 200 || data?.error !== undefined) {
+      const code = data?.error;
+      throw new StudioLiveError(code === "not_configured" || code === "rate_limited" || code === "invalid_request"
+        ? code : "unavailable");
+    }
+    if (!validLiveText(data?.reply, 8000)) throw new StudioLiveError("unavailable");
+    const user = chat.messages[chat.messages.length - 1];
+    return {
+      ...chat, chips: [],
+      messages: [...chat.messages.slice(0, -1), { ...user, source: "studio-live" },
+        { id: "msg-reply-" + crypto.randomUUID(), role: "assistant", content: data.reply.trim(), source: "studio-live" }],
+    };
+  } catch (error) {
+    signal.throwIfAborted();
+    if (error instanceof StudioLiveError) throw error;
+    throw new StudioLiveError("unavailable");
+  }
 }
 
 export async function requestReply(chat: ChatSession, signal: AbortSignal, options?: {liveAi?: boolean}): Promise<ChatSession> {

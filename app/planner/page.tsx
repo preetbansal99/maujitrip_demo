@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { PlannerConversation } from "./PlannerConversation";
 import "./planner.css";
+import "./planner-studio-layout.css";
+import "./trip-reply.css";
+import "./planner-studio-access.css";
 
 // Browser history is not a source of identity. Resolve the first-party session
 // in parallel with the composer; the server separately authorizes every turn.

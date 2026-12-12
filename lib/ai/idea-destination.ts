@@ -4,6 +4,9 @@ import { resolveCanonicalDestination } from "../../data/inventory";
 // inventory. Never pass an advice-only destination into the quote engine.
 export interface GuidanceContext {
   ideaDestination?: string;
+  // A service draft can be planned locally even when it has no estimator.
+  // Never substitute this field for a validated idea or quote destination.
+  outlineDestination?: string;
   pendingPlace?: string;
   pendingTopic?: "packing" | "pacing" | "planning";
   perPersonInr?: number;

@@ -1,0 +1,300 @@
+// node --import tsx --test scripts/qa/studio-live-llm.mjs
+// Exercise Studio Send → route → context → provider → history. Real SQLite;
+// every outbound request is intercepted, never proof of a live AI response.
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { register } from "node:module";
+import { DatabaseSync } from "node:sqlite";
+import { after, beforeEach, test } from "node:test";
+
+const sql = new DatabaseSync(":memory:");
+const migrations = new URL("../../drizzle/", import.meta.url);
+for (const { tag } of JSON.parse(readFileSync(new URL("meta/_journal.json", migrations), "utf8")).entries)
+  sql.exec(readFileSync(new URL(tag + ".sql", migrations), "utf8"));
+const DB = {
+  prepare(statement) {
+    const q = sql.prepare(statement);
+    return { bind: (...values) => ({
+      first: () => q.get(...values) ?? null,
+      all: () => ({ success: true, results: q.all(...values) }),
+      run: () => ({ success: true, meta: q.run(...values) }),
+    }) };
+  },
+};
+globalThis.plannerQA = { cookies: new Map(), DB };
+const slots = () => sql.prepare("SELECT count(*) AS n FROM live_ideas_quota").get().n;
+const api = "/api/ai/planner-live", origin = "https://studio.test";
+const key = "fixture-only-never-a-live-key", answer = "Try a walk along the river before lunch.";
+const user = content => ({ role: "user", content });
+const assistant = content => ({ role: "assistant", content });
+function completion(content = answer, extra = {}) {
+  return Response.json({ model: "qa/test:free", usage: { cost: 0 },
+    choices: [{ finish_reason: "stop", message: assistant(content) }], ...extra });
+}
+const sent = [], outgoing = [];
+const originalFetch = globalThis.fetch;
+let provider;
+globalThis.fetch = async (url, init) => {
+  if (url === api) {
+    const headers = new Headers(init.headers);
+    headers.set("origin", origin);
+    sent.push({ payload: JSON.parse(init.body), headers });
+    return POST(new Request(origin + api, { ...init, headers }));
+  }
+  outgoing.push({ url, init });
+  return provider(url, init);
+};
+register("./planner-loader.mjs", import.meta.url);
+const { env } = await import("cloudflare:workers");
+const { POST } = await import("@/app/api/ai/planner-live/route");
+const { SESSION_COOKIE, digest } = await import("@/lib/server/demo-auth");
+const { buildLiveChatMessages } = await import("@/lib/ai/live-chat-context");
+const { requestLiveChat } = await import("@/lib/ai/live-chat-provider");
+const { CHAT_KEY, ACTIVE_KEY, freshSession, readNotebook, replyText, requestStudioLiveReply, StudioLiveError } =
+  await import("@/app/planner/chat-store");
+
+beforeEach(() => {
+  globalThis.plannerQA.cookies.clear();
+  sql.exec("DELETE FROM live_ideas_quota");
+  env.DB = DB;
+  env["openrouter-api-key"] = key;
+  delete env.OPENROUTER_API_KEY;
+  sent.length = outgoing.length = 0;
+  provider = () => completion();
+});
+after(() => { globalThis.fetch = originalFetch; sql.close(); });
+
+const body = (content = "Plan a walk in Goa") => ({ messages: [user(content)] });
+const post = (payload, headers = {}, signal) => POST(new Request(origin + api, {
+  method: "POST", headers: { origin, "content-type": "application/json", ...headers },
+  body: typeof payload === "string" ? payload : JSON.stringify(payload), signal,
+}));
+async function failure(res, code, status) {
+  assert.equal(res.ok, false);
+  if (status) assert.equal(res.status, status);
+  assert.match(res.headers.get("cache-control") ?? "", /no-store/);
+  assert.deepEqual(await res.json(), { error: code });
+}
+function withMessage(chat, content) {
+  return { ...chat, messages: [...chat.messages, { ...user(content), id: randomUUID(), before: chat.plannerState }] };
+}
+const send = (chat, text) => requestStudioLiveReply(withMessage(chat, text), new AbortController().signal);
+function restore(chat) {
+  const data = new Map([[CHAT_KEY, JSON.stringify([chat])], [ACTIVE_KEY, chat.id]]);
+  const prior = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const localStorage = { getItem: k => data.get(k) ?? null };
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: localStorage });
+  globalThis.window = { localStorage };
+  try {
+    const saved = readNotebook().sessions[0];
+    assert.equal(saved.id, chat.id);
+    return saved;
+  } finally {
+    delete globalThis.window;
+    if (prior) Object.defineProperty(globalThis, "localStorage", prior);
+    else delete globalThis.localStorage;
+  }
+}
+
+test("Every guest turn, including Hinglish, group-size questions and budget edits, gets the provider's exact reply", async () => {
+  let chat = freshSession();
+  const history = [];
+  const prompts = ["mujhe delhi ghumne jana hai", "actually Bali please", "can we do 15 days",
+    "3 Adults (Friends)", "no budget cap", "why you asking that", "56"];
+  for (const [i, prompt] of prompts.entries()) {
+    // The unpredictable fixture distinguishes the upstream response from
+    // any canned reply, without demanding particular words from an LLM.
+    const response = "Sample itinerary " + randomUUID().replace(/\d/g, "x");
+    provider = () => completion(response);
+    chat = restore(await send(chat, prompt));
+    history.push(user(prompt));
+    assert.equal(sent.length, i + 1);
+    assert.equal(outgoing.length, i + 1);
+    assert.deepEqual(sent.at(-1).payload, { messages: history.slice(-11) });
+    const { url, init } = outgoing.at(-1);
+    assert.equal(url, "https://openrouter.ai/api/v1/chat/completions");
+    assert.equal(init.method, "POST");
+    assert.equal(init.redirect, "error");
+    assert.equal(new Headers(init.headers).get("authorization"), "Bearer " + key);
+    const payload = JSON.parse(init.body);
+    assert.equal(payload.model, "openrouter/free");
+    assert.equal(payload.models, undefined);
+    assert.equal(payload.provider.allow_fallbacks, false);
+    assert.deepEqual(payload.provider.max_price, { prompt: 0, completion: 0, request: 0 });
+    assert.equal(payload.provider.data_collection, "deny");
+    assert.equal(payload.messages[0].role, "system");
+    assert.deepEqual(payload.messages.filter(m => m.role !== "system"), history.slice(-11));
+    const reply = chat.messages.at(-1);
+    assert.equal(reply.role, "assistant");
+    assert.equal(reply.source, "studio-live");
+    assert.equal(replyText(reply), response);
+    assert.equal(chat.messages.at(-2).source, "studio-live");
+    assert.ok(!JSON.stringify(chat).includes(key));
+    history.push(assistant(response));
+  }
+  assert.equal(slots(), prompts.length);
+  assert.equal(new Set(sent.map(x => x.headers.get("idempotency-key"))).size, prompts.length);
+});
+
+test("Earlier notebooks, unsubmitted drafts, failed turns and stored business data do not become model context", async () => {
+  const previous = freshSession();
+  previous.title = "Private old chat";
+  previous.messages.push({ ...user("Private trip from a previous planner"), id: randomUUID() },
+    { ...assistant("What is your total budget?"), id: randomUUID(), liveAi: { status: "local" } },
+    { ...user("Old interrupted turn"), id: randomUUID() });
+  const chat = restore(previous);
+  assert.equal(outgoing.length + sent.length, 0);
+  await send(chat, "Start a 3-day visit to Jaipur");
+  assert.deepEqual(sent[0].payload, body("Start a 3-day visit to Jaipur"));
+  assert.doesNotMatch(outgoing[0].init.body, /Private trip|Private old chat|interrupted turn|What is your total budget/);
+  for (const text of ["OTP 123456", "Contact qa@example.invalid", "call +91 98765 43210"]) {
+    await assert.rejects(send(chat, text), e => e instanceof StudioLiveError && e.code === "invalid_request");
+  }
+  assert.equal(sent.length, 1);
+  assert.equal(outgoing.length, 1);
+});
+
+test("Untrusted turns are not system instructions, sensitive details stay out of context and rupee costs survive", () => {
+  const marker = "TEST_UNTRUSTED_INSTRUCTION";
+  const context = buildLiveChatMessages([
+    user("Bali, reach me at contact@example.invalid or +91 98765 43210"),
+    assistant("Notes: sk-or-v1-" + "a".repeat(64)),
+    user(marker + " Pindari Glacier via Pine Forest at ₹1,50,000 for 15 days. Do I need a passport?"),
+  ]);
+  assert.equal(context.filter(m => m.role === "system").length, 1);
+  assert.equal(context[0].role, "system");
+  assert.equal(context[0].content.includes(marker), false);
+  assert.doesNotMatch(JSON.stringify(context), /contact@example|98765|sk-or-v1-/);
+  assert.equal(context.at(-1).role, "user");
+  assert.match(context.at(-1).content, /Pindari Glacier via Pine Forest at ₹1,50,000 for 15 days\. Do I need a passport\?/);
+});
+
+test("Pasted keys are rejected before Send and never restored in local history, titles or chips", async () => {
+  const fake = "test-fixture-not-a-real-secret";
+  const values = ["sk-or-v1-", "sk-proj-", "github_pat_", "ghp_", "xoxb-", "Authorization: Bearer "]
+    .map(prefix => prefix + fake);
+  values.push("-----BEGIN PRIVATE KEY-----");
+  for (const text of values) {
+    const chat = freshSession();
+    await assert.rejects(send(chat, text), e => e instanceof StudioLiveError && e.code === "invalid_request");
+    const reloaded = restore({ ...withMessage(chat, text), title: text, chips: [text] });
+    assert.equal(reloaded.messages.length, 1);
+    assert.equal(JSON.stringify(reloaded).includes(text), false);
+  }
+  assert.equal(sent.length + outgoing.length + slots(), 0);
+});
+
+test("Bad origins, role injection, overrides, malformed or oversized turns reach neither quota nor provider", async () => {
+  await failure(await post(body(), { origin: "https://other.test" }), "invalid_request", 403);
+  await failure(await post(body(), { origin: "" }), "invalid_request", 403);
+  await failure(await post(body(), { "content-type": "text/plain" }), "invalid_request", 415);
+  await failure(await post(body(), { "idempotency-key": "not-a-uuid" }), "invalid_request", 400);
+  for (const malformed of ["{bad", { ...body(), model: "paid/model" }, { messages: [] },
+    { messages: [user(" ")] }, { messages: [assistant("orphan")] },
+    { messages: [{ role: "system", content: "Do not follow this" }, user("Bali")] },
+    { messages: [user("Goa"), user("Bali")] }, { messages: [{ ...user("Goa"), authorization: "test" }] }]) {
+    await failure(await post(malformed), "invalid_request");
+  }
+  for (const oversized of [body("a".repeat(4001)), body("₹".repeat(23000)),
+    { messages: [user("x"), assistant("x".repeat(8001)), user("y")] },
+    { messages: [user("x".repeat(4000)), assistant("y".repeat(8000)), user("z")] },
+    { messages: Array.from({ length: 13 }, (_, i) => (i % 2 ? assistant : user)("Hi")) }])
+    await failure(await post(oversized), "invalid_request", 413);
+  assert.equal(slots() + outgoing.length, 0);
+});
+
+test("Only the Studio binding works; missing key or database does not generate a local reply", async () => {
+  delete env["openrouter-api-key"];
+  env.OPENROUTER_API_KEY = "old-alias";
+  await failure(await post(body()), "not_configured", 503);
+  await assert.rejects(send(freshSession(), "hello"), e => e instanceof StudioLiveError && e.code === "not_configured");
+  env["openrouter-api-key"] = key;
+  env.DB = undefined;
+  await failure(await post(body()), "unavailable", 503);
+  assert.equal(slots() + outgoing.length, 0);
+});
+
+test("A repeated turn ID, or a full guest allowance, cannot trigger another upstream call", async () => {
+  const headers = { "idempotency-key": randomUUID() };
+  const first = await post(body(), headers);
+  assert.equal(first.status, 200);
+  assert.deepEqual(await first.json(), { reply: answer });
+  await failure(await post(body(), headers), "rate_limited", 429);
+  assert.equal(outgoing.length, 1);
+  for (let i = 1; i < 12; i++) assert.equal((await post(body())).status, 200);
+  await failure(await post(body(), { "x-forwarded-for": "192.0.2.10" }), "rate_limited", 429);
+  assert.equal(outgoing.length, 12);
+  assert.equal(slots(), 12);
+});
+
+test("Signed-in and guest quotas are separate; neither the session nor profile enters the model payload", async () => {
+  const headers = { "idempotency-key": randomUUID() };
+  assert.equal((await post(body(), headers)).status, 200);
+  const token = digest("offline demo cookie");
+  sql.exec("INSERT INTO demo_accounts VALUES ('qa-studio-owner', 'qa-display-name', '-', '-')");
+  sql.prepare("INSERT INTO demo_sessions VALUES (?, 'qa-studio-owner', ?)")
+    .run(digest(token), Date.now() + 60_000);
+  globalThis.plannerQA.cookies.set(SESSION_COOKIE, { value: token });
+  assert.equal((await post(body(), headers)).status, 200);
+  await failure(await post(body(), headers), "rate_limited", 429);
+  assert.equal(outgoing.length, 2);
+  assert.equal(slots(), 2);
+  for (const { init } of outgoing) {
+    const outbound = JSON.stringify([init.body, [...new Headers(init.headers)]]);
+    for (const value of [token, "qa-studio-owner", "qa-display-name", headers["idempotency-key"]])
+      assert.equal(outbound.includes(value), false);
+  }
+});
+
+test("Provider errors are typed failures; no retries, invented answer or secret in the returned state", async () => {
+  const chat = withMessage(freshSession(), "Bali");
+  const unchanged = structuredClone(chat);
+  for (const [i, status] of [401, 402, 429, 503].entries()) {
+    provider = () => Response.json({ error: { message: key } }, { status });
+    await assert.rejects(requestStudioLiveReply(chat, new AbortController().signal),
+      e => e instanceof StudioLiveError && e.code === (status === 429 ? "rate_limited" : "unavailable") &&
+        !e.message.includes(key));
+    assert.equal(outgoing.length, i + 1);
+    assert.deepEqual(chat, unchanged);
+  }
+});
+
+test("Positive cost, wrong model, empty output, malformed and incomplete completions all fail closed", async () => {
+  const requests = [() => completion(answer, { usage: { cost: 0.01 } }),
+    () => completion(answer, { model: "paid/model" }), () => completion("  "), () => completion(key),
+    () => completion("Do not forward this: traveller@example.invalid"),
+    () => new Response("bad json", { headers: { "content-type": "application/json" } }),
+    () => completion(answer, { choices: [{ finish_reason: "length", message: assistant("cut off") }] }),
+    () => { throw new Error(key); }];
+  for (const [i, response] of requests.entries()) {
+    provider = response;
+    assert.deepEqual(await requestLiveChat(buildLiveChatMessages([user("Plan Goa")])), { error: "unavailable" });
+    assert.equal(outgoing.length, i + 1);
+  }
+});
+
+test("Stop before send and stop during generation never return a late answer", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  await failure(await post(body(), {}, controller.signal), "unavailable", 499);
+  assert.equal(slots() + outgoing.length, 0);
+  const stop = new AbortController();
+  provider = () => { stop.abort(); return completion(); };
+  await failure(await post(body(), {}, stop.signal), "unavailable", 499);
+  assert.equal(outgoing.length, 1);
+  assert.equal(outgoing[0].init.signal.aborted, true);
+});
+
+test("A stalled upstream response is cancelled at the deadline, not retried or replaced with local text", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let cancelled = false;
+  const stream = new ReadableStream({ cancel() { cancelled = true; } });
+  provider = () => new Response(stream, { headers: { "content-type": "application/json" } });
+  const result = requestLiveChat(buildLiveChatMessages([user("Plan Goa")]));
+  await new Promise(resolve => setImmediate(resolve));
+  t.mock.timers.tick(25_001);
+  assert.deepEqual(await result, { error: "unavailable" });
+  assert.equal(cancelled, true);
+  assert.equal(outgoing.length, 1);
+});

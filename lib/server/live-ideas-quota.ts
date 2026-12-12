@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 
 const siteLimit = 40;
-const ownerLimit = 5;
+// Keep a single site-wide pool. The legacy tips endpoint stays at five;
+// Studio needs room for several follow-up turns in a conversation.
+const ownerLimits = { tips: 5, conversation: 12 } as const;
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 
 export function validRequestId(value: unknown): value is string {
@@ -31,14 +33,15 @@ export async function reserveLiveIdeas(
   db: D1Database,
   owner: string,
   requestId: string,
+  usage: keyof typeof ownerLimits = "tips",
 ): Promise<"allowed" | "limited" | "duplicate" | "unavailable"> {
   if (typeof owner !== "string" || !/^[a-f0-9]{64}$/.test(owner) ||
-      !validRequestId(requestId)) return "unavailable";
+      !validRequestId(requestId) || !Object.hasOwn(ownerLimits, usage)) return "unavailable";
   try {
     const hash = digest("live-ideas:" + owner);
     const requestHash = digest("live-ideas:turn:" + owner + ":" + requestId.toLowerCase());
     const result = await db.prepare(reserve)
-      .bind(hash, requestHash, siteLimit, hash, ownerLimit, requestHash).run();
+      .bind(hash, requestHash, siteLimit, hash, ownerLimits[usage], requestHash).run();
     if (result.success !== true) return "unavailable";
     if (result.meta.changes === 1) return "allowed";
     if (result.meta.changes === 0) {

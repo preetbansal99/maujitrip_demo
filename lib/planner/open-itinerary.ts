@@ -5,6 +5,7 @@ interface OpenTrip {
   days: number;
   pax: number;
   travelStyle?: string | null;
+  outlineOnly?: boolean;
 }
 
 // Optional outings, not package days. Each row is one part of a route.
@@ -73,7 +74,7 @@ const spareDays = [
 
 // This is intentionally not a priced TripPlan. An absent ceiling isn't zero,
 // a large sentinel amount, or permission to extrapolate a short package.
-export function buildOpenItinerary({ destination, days, pax, travelStyle }: OpenTrip): string {
+export function buildOpenItinerary({ destination, days, pax, travelStyle, outlineOnly }: OpenTrip): string {
   const groups = outingGroups(destination);
   const middle = days - 2;
   const selected: string[][] = groups.map(() => []);
@@ -105,7 +106,9 @@ export function buildOpenItinerary({ destination, days, pax, travelStyle }: Open
   const group = pax === 1 ? "1 traveller" : `${pax} travellers${travelStyle === "Friends" ? " (friends)" : ""}`;
   return [
     `**${days} days in ${destination} for ${group}**`,
-    "No budget cap applied. This is a suggested itinerary, not a package quote or a reservation.",
+    outlineOnly
+      ? "This is an unpriced outline, not a package quote or a reservation."
+      : "No budget cap applied. This is a suggested itinerary, not a package quote or a reservation.",
     schedule.map((item, i) => `- **Day ${i + 1}:** ${item}`).join("\n"),
   ].join("\n\n");
 }
