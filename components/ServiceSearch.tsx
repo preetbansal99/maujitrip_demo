@@ -20,7 +20,7 @@ export function HotelSearch({initial,examples}:{initial:Values;examples:string[]
   const next=dateAfter(checkin);
   return <section className="mt-hotels ticket-scene ticket-stays">
     <JourneyIntro section="Hotels" scene="hotel" primary="A place" secondary="to stay" deck="Choose a city and dates to compare listed stays." compact/>
-    <form className="ticket" action="/hotels" method="get" onSubmit={event=>{if(stay!=="Hotels")event.preventDefault()}}>
+    <form className="ticket" action="/hotels#stays" method="get" aria-label="Find hotels" onSubmit={event=>{if(stay!=="Hotels")event.preventDefault()}}>
       <div className="ticket-bar">
         <div className="ticket-modes" role="group" aria-label="Property type">
           {stayTypes.map(type=><button key={type} type="button" aria-pressed={type===stay} onClick={()=>setStay(type)}>{type}</button>)}

@@ -1,0 +1,258 @@
+/* The photo and masthead belong to the existing Journey shell. Keep the
+   planning tools on a single sheet; do not clip pickers at its edges. */
+main.journeys.studio-service {
+  flex: 1;
+  --ss-gap: clamp(58px, 7vw, 96px);
+  --ss-radius: 22px;
+  --ss-tight: clamp(20px, 2.5vw, 32px);
+}
+.studio-service .ss-intro .ticket-scene {
+  margin: 0;
+  --ticket-width: var(--v-flow);
+  --ticket-ink: var(--v-ink);
+  --ticket-line: var(--v-line);
+  --ticket-accent: var(--v-ink);
+  --ticket-ease: var(--v-ease);
+}
+.studio-service .ss-intro .j-intro {
+  background: var(--v-ink);
+  /* Give both the white text and the lighter second line enough contrast. */
+  text-shadow: 0 1px 16px rgb(9 19 23 / .20);
+}
+.studio-service .ss-intro .j-intro::after {
+  background: linear-gradient(0deg, var(--v-paper), transparent 31%),
+    linear-gradient(180deg, #09161d4f, #09161d9c 49%, #09161d5c);
+}
+.studio-service .ss-intro .j-crumb {
+  padding-block: 0;
+  background: rgb(20 35 39 / .42);
+}
+.studio-service .ss-intro .j-crumb a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.studio-service .ss-intro :is(.j-cta, .j-lookup) { text-shadow: none; }
+.studio-service .ss-intro .j-compact {
+  min-height: clamp(440px, 36vw, 560px);
+  padding-block: 116px 175px;
+}
+.studio-service .ss-intro .ticket {
+  overflow: visible;
+  max-width: var(--v-max);
+  background: var(--v-white);
+  border-radius: 28px;
+  box-shadow: 0 18px 56px #121b2610, 0 1px 3px #121b260c;
+}
+.studio-service .ticket :is(.ticket-field > span, .ticket-field > small, .ticket-modes > *, .ticket-types label, .ticket-fares label) {
+  color: var(--v-muted);
+  font-size: 14px;
+}
+.studio-service .ticket :is(.ticket-modes [aria-pressed=true], .ticket-modes [aria-current=page], label:has(:checked)) {
+  color: var(--v-ink);
+}
+.studio-service .ticket .ticket-field > :is(input:not([type=date]), strong) {
+  color: var(--v-ink);
+  font-size: clamp(16px, 1.24vw, 18px);
+  letter-spacing: -.025em;
+  font-weight: 550;
+}
+.studio-service .ticket .ticket-field > input::placeholder { color: var(--v-muted); opacity: 1; }
+.studio-service .ticket .ticket-field:focus-within { background: var(--v-paper); }
+.studio-service .ticket .ticket-swap,
+.studio-service .ticket .ticket-counter button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--v-white);
+}
+.studio-service .ticket .ticket-pop.mt-party-pop {
+  isolation: isolate;
+  border-radius: 20px;
+  background: var(--v-white);
+}
+.studio-service .ticket .ticket-submit { min-height: 52px; transform: none; }
+.studio-service .ticket .ticket-submit:active { transform: none; }
+.studio-service .ticket .ticket-note { color: var(--v-muted); }
+
+/* A shared reading line, not a stack of panels. */
+.studio-service .ss-content {
+  width: var(--v-flow);
+  margin-inline: auto;
+  padding-top: clamp(44px, 5vw, 72px);
+  color: var(--v-ink);
+  font: 400 16px/1.55 var(--v-font);
+  overflow-wrap: anywhere;
+}
+.studio-service .ss-content [id] { scroll-margin-top: calc(var(--v-header) + 12px); }
+/* Submitted searches need a quiet strip behind the fixed masthead, not
+   the bottom row of the ticket. Keep the shorter gap on first visit. */
+.studio-service .ss-content:is(:target, :has(> .ss-section:first-child:target)) {
+  padding-top: calc(var(--v-header) + 12px);
+}
+.ss-content > .ss-section + .ss-section { margin-block-start: var(--ss-gap); }
+.ss-heading { margin-bottom: var(--ss-tight); }
+.ss-heading h2,
+h2.ss-heading {
+  color: var(--v-ink);
+  font: 500 clamp(36px, 4vw, 56px)/1.03 var(--v-display);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.ss-heading p {
+  max-width: 62ch;
+  margin-top: 14px;
+  color: var(--v-muted);
+  text-wrap: pretty;
+}
+.ss-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 24px;
+}
+.ss-grid > * { min-width: 0; }
+.ss-grid :where(h3) {
+  font: 500 23px/1.15 var(--v-display);
+  letter-spacing: -.03em;
+}
+.ss-photo {
+  display: block;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--ss-radius);
+  background: var(--v-line);
+}
+.ss-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+img.ss-photo { width: 100%; height: auto; object-fit: cover; }
+.ss-filters, .ss-pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ss-filters { margin-bottom: var(--ss-tight); }
+.ss-pager {
+  margin-top: var(--ss-tight);
+  justify-content: center;
+  gap: 8px 20px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ss-filters :where(a, button), .ss-pager :where(a, button), .ss-action, .ss-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  font: 500 14px/1.35 var(--v-font);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ss-filters :where(a, button), .ss-pager :where(a, button) {
+  padding: 7px 16px;
+  border-radius: 99px;
+  border: 1px solid var(--v-line);
+  color: var(--v-ink);
+  background: transparent;
+}
+.ss-filters :is([aria-current=page], [aria-pressed=true]), .ss-action {
+  background: var(--v-ink);
+  border-color: var(--v-ink);
+  color: var(--v-white);
+}
+.ss-action {
+  min-height: 52px;
+  padding: 10px 24px;
+  border-radius: 99px;
+  font-size: 15px;
+  letter-spacing: -.015em;
+}
+.ss-link {
+  text-underline-offset: 4px;
+  text-decoration: underline;
+  text-decoration-color: var(--v-muted);
+}
+.ss-empty {
+  border-block: 1px solid var(--v-line);
+  padding-block: clamp(22px, 3vw, 36px);
+}
+.ss-empty > :is(h2, h3) {
+  font: 500 clamp(24px, 2.6vw, 32px)/1.15 var(--v-display);
+  letter-spacing: -.03em;
+}
+.ss-empty > p { max-width: 56ch; color: var(--v-muted); }
+.ss-empty > * + * { margin-top: 12px; }
+
+@media (max-width: 960px) {
+  .ss-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .studio-service .ss-intro .j-compact { min-height: 400px; padding-block: 106px 145px; }
+  .studio-service .ss-intro .ticket-scene { --ticket-overlap: 98px; }
+}
+@media (max-width: 640px) {
+  main.journeys.studio-service { --ss-radius: 18px; }
+  .studio-service .ss-intro .j-compact { min-height: 360px; padding-block: 96px 122px; gap: 14px; }
+  .studio-service .ss-intro .ticket-scene { --ticket-overlap: 80px; }
+  .studio-service .ss-intro .ticket { border-radius: 22px; }
+  .ss-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .ss-filters :where(a, button), .ss-pager :where(a, button) { padding-inline: 13px; }
+  .ss-pager { gap: 8px 12px; }
+}
+@media (max-width: 520px) {
+  /* Avoid single-word slivers with long city names. The swap button stays
+     between the two fields; the hit area never moves during hover. */
+  .studio-service .ticket .ticket-pair { grid-template-columns: minmax(0, 1fr); }
+  .studio-service .ticket .ticket-pair > :first-child {
+    box-shadow: inset 0 -1px 0 var(--v-line);
+  }
+  .studio-service .ticket .ticket-pair :is(.ticket-airport .ticket-field, .ticket-field) {
+    padding: 8px 56px 8px 8px;
+    min-height: 72px;
+  }
+  .studio-service .ticket .ticket-pair .ticket-swap {
+    left: auto;
+    right: 4px;
+    transform: translateY(-50%) rotate(90deg);
+  }
+  .studio-service .ticket .ticket-airport .flight-clear {
+    inset: auto 4px 2px auto;
+    width: 44px;
+    height: 44px;
+  }
+  .studio-service .ticket .ticket-airport:first-child .flight-clear { inset: 2px 4px auto auto; }
+  .studio-service .ticket .ticket-counter span { min-width: 0; }
+  .studio-service .ticket .ticket-pop.mt-party-pop { padding: 14px; }
+  .studio-service .ticket .ticket-field > strong { white-space: normal; }
+}
+
+/* Match the Studio landing sequence. Don't delay a user who tabs straight
+   into a control, and never defer or replay the result list. */
+@media (prefers-reduced-motion: no-preference) {
+  .studio-service .ss-intro .j-intro > .j-crumb { animation: j-rise 450ms cubic-bezier(.2,.68,.2,1) 170ms backwards; }
+  .studio-service .ss-intro .j-intro > h1 { --rise: 40px; animation: j-rise 617ms cubic-bezier(.24,.27,.37,.89) 317ms backwards; }
+  .studio-service .ss-intro .j-intro > p { --rise: 30px; animation: j-rise 620ms cubic-bezier(.2,.68,.2,1) 430ms backwards; }
+  .studio-service .ss-intro :is(.j-intro > .j-cta, .j-intro > .j-lookup, .ticket) { --rise: 40px; animation: j-rise 650ms cubic-bezier(.2,.68,.2,1) 570ms backwards; }
+  /* Keep the underlying timeline running, or blurring a field would restart it. */
+  .studio-service .ss-intro:focus-within :is(.j-intro > :not(img), .ticket) {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ss-filters :is(a, button):hover, .ss-pager :is(a, button):hover { border-color: var(--v-ink); }
+  .ss-action:hover, .studio-service .ticket-scene .ticket .ticket-submit:hover { background: #354447; }
+  .ss-link:hover { text-decoration-color: currentColor; }
+  .studio-service .ticket :is(.ticket-field, .ticket-counter button:not(:disabled), .ticket-swap):hover { background: var(--v-paper); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ss-filters :is(a, button), .ss-pager :is(a, button), .ss-action, .studio-service .ticket .ticket-submit {
+    transition: border-color .25s var(--v-ease), background-color .25s var(--v-ease);
+  }
+  .ss-photo img { transition: transform .75s var(--v-ease); }
+  .ss-content :is(a, button):hover .ss-photo img { transform: scale(1.04); }
+}

@@ -3,6 +3,8 @@ import { canonicalIdeasDestination, type GuidanceContext } from "@/lib/ai/idea-d
 import { initialPlannerState, INTERVIEW_CHIPS, type PlannerState, type TripPlan } from "@/lib/planner/engine";
 import type { FeasibilityResult, HolidayPackage, HotelItem } from "@/data/inventory";
 
+import { catalogueDraftPlaces } from "./catalogue-draft-places";
+
 type Context = Omit<PlannerState, "plan" | "feasibility"> & GuidanceContext;
 type Stay = Pick<HotelItem, "id" | "name" | "city" | "stars" | "mealPlan" | "pricePerNight">;
 export type Offer = Pick<HolidayPackage, "id" | "title" | "destination" | "durationDays" | "durationNights" | "hotelIncluded" | "pricePerPerson">;
@@ -53,7 +55,7 @@ export function catalogueDraft(search: string): string {
   const values = params.getAll("destination");
   if (values.length !== 1 || values[0].length > 40) return "";
   const city = values[0].trim().toLowerCase();
-  const place = ["Delhi", ...INTERVIEW_CHIPS.destination].find(name => name.toLowerCase() === city);
+  const place = ["Delhi", ...INTERVIEW_CHIPS.destination, ...catalogueDraftPlaces].find(name => name.toLowerCase() === city);
   return place ? `Plan a trip to ${place}` : "";
 }
 

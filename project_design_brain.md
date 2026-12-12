@@ -13,11 +13,12 @@
 | --- | --- | --- |
 | Editorial / landing | `app/page.tsx`, `components/journey-home/` | Hero → discovery → story → next action, not an exact reference clone |
 | Destination / detail / guide | `app/holidays/`, `app/blog/` | Existing catalogue or guide data, local links, real slugs, photo card and route patterns |
-| Search / service | `app/flights/`, `app/hotels/`, `app/bus/`, `app/activities/` | Native forms, valid GET filters, date and party context, empty and error states |
+| Search / service | `components/studio-services/ServicePage.tsx`; `app/flights/`, `app/hotels/`, `app/bus/` | Shared compact hero and paper results; native GET forms, date and party context, route details and honest empty states |
+| Experience discovery | `app/activities/` with the same service shell | Actual package inclusions, destination filters and links to source itineraries; no independent tickets |
 | Planner / account | `app/planner/`, `app/account/` | Single chat composer, guest planning, optional budget, private saved trips; no model picker |
 | Contact / policy | `app/contact/`, `components/StaticInfoPage.tsx` | Shared editorial shell, readable text, draft-only contact unless delivery is implemented |
 
-Add a useful inbound link from the right parent page and a clean return route. Add primary navigation links only when they are top-level tasks. Demo prices are indicative; dates are preferences, not inventory. Do not invent a booking, payment, shipment, marketing signup, or live model response.
+For service pages, use the common [service design rules](docs/redesign/SERVICE-PAGES.md) but preserve the controls that the service actually needs: airport/round-trip, stay dates/rooms, bus direction, or experience filters. Keep search immediately usable and reveal only secondary copy. Add a useful inbound link from the right parent page and a clean return route. Add primary navigation links only when they are top-level tasks. Demo prices are indicative; dates are preferences, not inventory. Do not invent a booking, payment, shipment, marketing signup, or live model response.
 
 ## Motion
 - **Shipped:** Page-open hero timing is badge → both headline lines as one → supporting line → search; heading wait 317 ms, rise/fade 617 ms. Menu landscape settles from ~1.075× over ~1.32 s; links arrive in order at 167/250/300/383/450 ms. Carousel image crossfade is ~1.15 s; copy and slide controls stay independent. Use existing patterns before adding variants.

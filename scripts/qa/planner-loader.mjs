@@ -15,6 +15,15 @@ const stubs = new Map([
   ["cloudflare:workers", "export const env = { DB: globalThis.plannerQA.DB }"],
 ]);
 
+// Service-page SSR tests exercise the real shared shell and date controls.
+// Keep planner-only doubles for the default test suites.
+export function initialize(options) {
+  if (!options?.servicePages) return;
+  for (const name of ["@/components/Header", "@/components/Footer", "@/lib/browser-defaults"]) stubs.delete(name);
+  stubs.set("next/navigation", stubs.get("next/navigation") +
+    "; export function usePathname() { return globalThis.studioPath }");
+}
+
 export function resolve(specifier, context, next) {
   const stub = specifier.endsWith(".css") ? "" : stubs.get(specifier);
   if (stub !== undefined) {

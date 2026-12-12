@@ -1,50 +1,144 @@
-main:has(>.mt-hotels) { background:#efeeeb }
-.mt-scenic.mt-hotels { min-height:435px; justify-content:flex-start; padding:62px 16px 50px; background-image:linear-gradient(#020a088a,#06161356),url('/images/trips/hotel-cover.webp'); background-position:50% 54% }
-.mt-scenic.mt-hotels h1 { font-size:clamp(32px,4.3vw,56px); line-height:1.25; font-weight:900; letter-spacing:-.012em }
-.mt-stay-features,.mt-stay-features li { display:flex; justify-content:center; align-items:center; flex-wrap:wrap }
-.mt-stay-features { gap:8px 32px; margin:20px auto; font-size:14px; font-weight:500; text-shadow:0 1px 5px #000 }
-.mt-stay-features li { gap:6px }
-.mt-hotels .mt-category-tabs { width:min(100%,494px); display:grid; grid-template-columns:94fr 148fr 102fr 128fr; gap:2px; border-radius:16px 16px 0 0; padding:8px 8px 0; background:#ededed; margin:0 }
-.mt-hotels .mt-category-tabs button { min-height:36px; padding:0; font-size:13px; gap:6px; color:#101214; background:none; border:0; border-radius:12px; text-transform:none }
-.mt-hotels .mt-category-tabs button:hover { background:#dadad9; color:#101214 }
-.mt-hotels .mt-category-tabs button[aria-pressed=true] { background:#a8a7a6; color:#101214 }
-.mt-hotels .mt-servicebar>.mt-submit { background:#f74800; color:white; font-weight:800; font-size:15px; padding:0; min-height:51px; margin-inline:8px }
-.mt-hotels .mt-servicebar>.mt-submit:hover:not(:disabled) { background:#d83e00 }
-.mt-hotels+.mt-width { width:min(94%,1117px); padding-block:36px }
-.mt-hotels+.mt-width>div:first-child h2 { font-size:24px; line-height:30px; font-family:inherit }
-@media(min-width:810px) {
-  .mt-hotels .mt-servicebar { display:grid; grid-template-columns:2fr 1fr 1fr 1fr 150px; width:768px; padding:0; gap:0; border:1px solid #f0f0f0; position:relative }
-  .mt-hotels .mt-servicebar .mt-field { min-height:70px; padding:0 5px 0 20px; border:0; border-radius:10px }
-  .mt-hotels .mt-servicebar>.mt-stay-place { padding-left:24px; border-radius:60px 0 0 60px }
-  .mt-hotels .mt-servicebar>.mt-party { border:none }
-  .mt-hotels .mt-servicebar .mt-field:hover { background:#f8f8f7 }
-  .mt-hotels .mt-field:not(.mt-stay-place):before { content:""; position:absolute; top:15px; bottom:15px; left:0; border-left:1px solid #e4e4e4 }
-  .mt-hotels .mt-servicebar .mt-field>span { font-size:11px; text-transform:uppercase; line-height:18px; font-weight:700; color:#788190; letter-spacing:.04em }
-  .mt-hotels .mt-field>span svg,.mt-hotels .mt-date small { display:none }
-  .mt-hotels .mt-servicebar .mt-field>input:not([type=date]),.mt-hotels .mt-servicebar .mt-field strong,.mt-hotels .mt-party button.mt-field small { font-size:13px; font-weight:600; color:#111827; line-height:20px; letter-spacing:0 }
-  .mt-hotels .mt-party button.mt-field { display:grid; justify-content:start; align-content:center; grid-template-columns:max-content max-content; padding-inline:9px 0 }
-  .mt-hotels .mt-party button.mt-field span { grid-column:1/-1; font-size:0; gap:0; height:18px }
-  .mt-hotels .mt-party button.mt-field span:before { content:"Who"; font-size:11px }
-  .mt-hotels .mt-party button.mt-field :is(small,strong) { font-size:12px; letter-spacing:-.015em }
-  .mt-hotels .mt-party button.mt-field small { grid-area:2/1; text-transform:capitalize }
-  .mt-hotels .mt-party button.mt-field small:after { content:", "; white-space:pre }
-  .mt-hotels .mt-party button.mt-field strong { text-transform:capitalize }
-  .mt-hotels .mt-servicebar>.mt-submit span { display:inline }
-  .mt-hotels+.mt-width>.grid { grid-template-columns:repeat(4,minmax(0,1fr)) }
+/* One scene per destination, with the published properties side by side
+   against it. No property photography or availability is implied. */
+.ss-hotels .stay-warning {
+  margin-bottom: 1.5rem;
+  border-left: 2px solid currentColor;
+  padding-inline-start: 1rem;
 }
-@media(max-width:809px) {
-  .mt-hotels.mt-scenic { min-height:0; padding:35px 12px }
-  .mt-hotels .mt-servicebar { position:relative; width:100%; max-width:565px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:10px; border-radius:20px }
-  .mt-hotels .mt-servicebar>.mt-stay-place { grid-column:1/-1 }
-  .mt-hotels .mt-servicebar .mt-field,.mt-hotels .mt-servicebar .mt-party .mt-field { background:#f4f7f8; border-radius:12px; border:none }
-  .mt-hotels .mt-servicebar .mt-party { border:none; position:static }
-  .mt-hotels .mt-party-pop { right:auto; left:50%; transform:translateX(-50%); top:auto }
-  .mt-hotels .mt-servicebar>.mt-submit { margin:0; border-radius:12px }
-  .mt-hotels .mt-servicebar>.mt-submit span { display:inline }
+
+.ss-hotels .stay-meta,
+.ss-hotels .stay-next {
+  display: flex;
+  gap: .5rem 1.5rem;
+  align-items: center;
+  flex-wrap: wrap;
 }
-@media(max-width:580px) {
-  .mt-hotels .mt-category-tabs { grid-template-columns:1fr 1fr; width:92% }
-  .mt-hotels .mt-category-tabs button { min-height:40px; font-size:12px }
-  .mt-stay-features { display:none }
-  .mt-scenic.mt-hotels h1 { margin-bottom:20px }
+.ss-hotels .stay-meta {
+  min-height: 2.75rem;
+  margin-block: 1.5rem .75rem;
+  justify-content: space-between;
+  font-size: .875rem;
+  color: var(--v-muted);
+}
+.ss-hotels .stay-next {
+  padding-block-start: clamp(1.75rem, 4vw, 3rem);
+}
+
+.ss-hotels .stay-city {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+  gap: clamp(1.5rem, 4vw, 3.75rem);
+  align-items: center;
+  border-top: 1px solid var(--v-line);
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
+}
+.ss-hotels .stay-city:last-of-type {
+  border-bottom: 1px solid var(--v-line);
+}
+
+.ss-hotels .stay-scene {
+  aspect-ratio: 1.62;
+  background: var(--v-ink);
+}
+.ss-hotels .stay-city:has(.stay-list > :nth-child(2)) .stay-scene {
+  aspect-ratio: .86;
+}
+.ss-hotels .stay-scene > img {
+  position: absolute;
+  inset: 0;
+}
+.ss-hotels .stay-scene > h3 {
+  position: absolute;
+  inset: auto 0 0;
+  font: 500 clamp(1.8rem, 3vw, 2.5rem)/1.08 var(--v-display);
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+  padding: 22% 7% 7%;
+  color: white;
+  background: linear-gradient(transparent, rgb(15 23 27 / 73%));
+}
+
+.ss-hotels .stay-list > :not(:first-child) {
+  margin-block-start: 1rem;
+  padding-block-start: 1.5rem;
+  border-top: 1px solid var(--v-line);
+}
+.ss-hotels .stay-hotel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  align-items: start;
+  gap: .5rem 1.25rem;
+  overflow-wrap: anywhere;
+}
+.ss-hotels .stay-hotel h4,
+.ss-hotels .stay-rate strong {
+  font: 500 clamp(1.4rem, 2.2vw, 1.875rem)/1.15 var(--v-display);
+  letter-spacing: -.035em;
+}
+.ss-hotels .stay-hotel p {
+  margin-block-start: .5rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--v-muted);
+}
+.ss-hotels .stay-rate {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  align-items: end;
+  gap: .5rem;
+  color: var(--v-muted);
+  font-size: .875rem;
+}
+.ss-hotels .stay-rate strong {
+  color: var(--v-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-hotels .stay-hotel details {
+  grid-column: 1/-1;
+}
+.ss-hotels .stay-hotel summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  list-style: none;
+  font-size: .875rem;
+  font-weight: 500;
+  text-underline-offset: .2rem;
+}
+.ss-hotels .stay-hotel summary::-webkit-details-marker {
+  display: none;
+}
+.ss-hotels .stay-hotel details[open] summary svg {
+  transform: rotate(45deg);
+}
+.ss-hotels .stay-hotel details p {
+  margin-block: 0 .35rem;
+  font-size: .9375rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ss-hotels .stay-hotel summary:hover { text-decoration: underline; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ss-hotels .stay-hotel summary svg { transition: transform .24s var(--v-ease); }
+}
+
+@media (max-width: 960px) {
+  .ss-hotels .stay-city { align-items: start; }
+  .ss-hotels .stay-city .stay-scene { aspect-ratio: 1.25; }
+  .ss-hotels .stay-hotel { column-gap: .75rem; }
+}
+@media (max-width: 640px) {
+  .ss-hotels .ss-filters { gap: .375rem; }
+  .ss-hotels .ss-filters a { padding-inline: .625rem; }
+  .ss-hotels .stay-meta { margin-block: .75rem .5rem; }
+  .ss-hotels .stay-city { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .ss-hotels .stay-city .stay-scene,
+  .ss-hotels .stay-city:has(.stay-list > :nth-child(2)) .stay-scene { aspect-ratio: 1.7; }
+  .ss-hotels .stay-hotel { grid-template-columns: minmax(0, 1fr); gap: .625rem; }
+  .ss-hotels .stay-hotel h4 { font-size: 1.5rem; }
+  .ss-hotels .stay-rate { flex-direction: row; text-align: left; align-items: baseline; }
+  .ss-hotels .stay-rate strong { font-size: 1.25rem; }
 }

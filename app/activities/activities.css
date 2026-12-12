@@ -1,32 +1,85 @@
-.mt-activities > div {
-  min-height: calc(100svh - 1.75rem);
-  background: var(--mt-premium-paper, #fbf8f1);
-  color: var(--mt-premium-ink, #17322c);
+/* Link every activity to a published itinerary; favourites store trip slugs. */
+.ss-activities #ideas { scroll-margin-top:calc(var(--v-header) + 10px) }
+.ss-activities .j-lookup input { width:0; font-size:16px; color:var(--v-ink) }
+.ss-activities .j-lookup button { gap:7px }
+.ss-activities .act-line {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  min-height:44px; margin:12px 0; font-size:14px; color:var(--v-muted);
 }
-.mt-activities main { padding: clamp(2rem, 6vw, 5rem) 0; }
-.mt-activities main > .mt-scenic {
-  width: min(92%, 1117px);
-  margin: 0 auto;
-  padding: 0 0 1.25rem;
-  background: none;
-  min-height: 0;
-  color: var(--mt-premium-ink, #17322c);
-  align-items: flex-start;
-  border-bottom: 1px solid var(--mt-premium-hairline, #d8d0c0);
+.act-line a {flex:none}
+.act-line p,.act-results .ss-empty {overflow-wrap:anywhere}
+.act-grid {align-items:start}
+.act-card {position:relative;min-width:0}
+.act-card>a {display:block}
+.act-card .ss-photo {position:relative}
+.act-card .j-place {max-width:calc(100% - 78px)}
+.act-card h3 {
+  display:flex; justify-content:space-between; align-items:start; gap:12px;
+  margin:17px 0 7px; font:500 22px/1.15 var(--v-display); letter-spacing:-.025em;
 }
-.mt-activities main > .mt-scenic h1 {
-  font: 400 clamp(2.8rem, 7vw, 5.5rem)/.98 var(--mt-premium-serif, Georgia, serif);
-  letter-spacing: -.055em;
-  margin: 0;
-  text-shadow: none;
+.act-card svg {flex:none}
+.act-card h3 svg {margin-top:3px}
+.act-card p,.act-note {color:var(--v-muted);font-size:14px;line-height:1.55}
+.act-card p,.act-others a span {text-wrap:balance}
+.act-note {margin-top:34px}
+.act-others {margin-top:10px;border-top:1px solid var(--v-line)}
+.act-others :is(summary,a) {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  min-height:44px; padding:10px 0; font-size:14px; line-height:1.45;
 }
-.mt-activities main > section {
-  width: min(92%, 1117px);
-  padding: 1.25rem 0 0;
+.act-others summary {font-weight:500}
+.act-others[open] summary svg {transform:rotate(180deg)}
+.act-others a {border-top:1px solid var(--v-line);color:var(--v-muted)}
+.act-others a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:3px}
+.act-others summary::-webkit-details-marker,.act-before summary::-webkit-details-marker {display:none}
+
+.ss-activities .act-stories {background:var(--v-ink);min-height:clamp(480px,45vw,620px)}
+.ss-activities .act-stories::after {background:linear-gradient(100deg,#0b1b2273,transparent),linear-gradient(0deg,#0b1b22d9,transparent 90%)}
+.act-stories .j-backdrop {opacity:0}
+.act-stories .j-backdrop[data-active=true] {opacity:1}
+.act-stories .act-chapter h2 {
+  max-width:15ch; font:500 clamp(39px,5.3vw,72px)/1 var(--v-display);
+  margin:16px 0; color:white; letter-spacing:-.04em;
 }
-.mt-activities main > section > div:first-child h2 { display: none; }
-.mt-activities main > section > [role="status"] {
-  border-left: 2px solid var(--mt-premium-rust, #a64226);
-  border-radius: 0;
-  background: #f4efe4;
+.act-chapter p {max-width:43ch; font-size:clamp(16px,1.5vw,18px); line-height:1.5}
+.act-stories .v-pill {background:white;color:var(--v-ink)}
+.act-stories .v-pill>span {color:white;background:var(--v-ink);font-size:20px}
+.act-stories .j-tabs {max-width:440px; margin-top:clamp(16px,4vw,42px)}
+.act-stories .j-tabs button {min-width:0}
+.act-stories .j-tabs button:nth-child(2) {flex:1.35}
+@media(prefers-reduced-motion:no-preference) {
+  .act-stories .j-backdrop {transition:opacity 1150ms cubic-bezier(.37,.34,.25,1.02)}
+  .ss-activities .act-stories[data-playing=true] .j-tabs button[aria-pressed=true]::before {animation-duration:8s}
+}
+
+/* Match the home page's split question block, not a row of generic action cards. */
+.ss-activities .act-before {
+  display:grid; grid-template-columns:.8fr 1.4fr; gap:36px; align-items:start;
+}
+.ss-activities .act-before .ss-heading {display:block;margin:0}
+.act-before h2 span {display:block;color:var(--v-muted)}
+.act-before .v-pill {margin-top:24px}
+.act-before>div:last-child {padding:12px 26px;background:white;border-radius:25px}
+.act-before details+details {border-top:1px solid var(--v-line)}
+.act-before summary {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  font-size:17px; letter-spacing:-.02em; font-weight:500; padding-block:19px;
+}
+.act-before summary::after {
+  content:"+"; display:grid; place-items:center; flex:none; width:34px; height:34px;
+  border-radius:50%; border:1px solid var(--v-line); font-size:20px; font-weight:400;
+}
+.act-before details[open] summary::after {content:"−"}
+.act-before details p {padding:0 34px 22px 0;color:var(--v-muted);line-height:1.6}
+@media(max-width:800px) {
+  .ss-activities .act-before {grid-template-columns:1fr;gap:22px}
+  .act-before>div:last-child {padding:8px 18px}
+  .act-before summary {font-size:16px}
+}
+@media(max-width:400px) {
+  .ss-activities .act-stories {padding:18px;border-radius:22px}
+  .act-stories .j-tabs {gap:8px}
+  .act-stories .j-tabs button {font-size:12px}
+  .act-stories .j-tabs button:nth-child(2) {flex:1.7}
+  .act-line {flex-wrap:wrap}
 }

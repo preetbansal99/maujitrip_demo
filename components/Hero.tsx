@@ -5,9 +5,8 @@ import Link from "@/components/PageLink";
 import { ArrowLeftRight, Building, Bus, Plane, MapPin, Search, Umbrella, X } from "lucide-react";
 import { useState } from "react";
 import type { HomeCatalog } from "@/lib/server/catalog";
-import { useSuggestedDate } from "@/lib/browser-defaults";
+import { useHydrated, useSuggestedDate } from "@/lib/browser-defaults";
 import { DateField,Party,type Values } from "./SearchControls";
-import "./pixel-flight.css";
 
 const modes=[["Flight","/flights",Plane],["Hotel","/hotels",Building],["Bus","/bus",Bus],["Holiday","/holidays",Umbrella]] as const;
 const fares=["Regular","Student","Armed Forces","Senior Citizen"];
@@ -18,9 +17,15 @@ const airportNames:Record<string,string>={
   HYD:"Rajiv Gandhi International Airport", CCU:"Netaji Subhas Chandra Bose International Airport",
   DXB:"Dubai International Airport"
 };
-export default function Hero({flights,initial={},home=true}:Pick<HomeCatalog,"flights">&{initial?:Values;home?:boolean}) {
+export default function Hero({flights,initial={},home=true,corridor}:Pick<HomeCatalog,"flights">&{
+  initial?:Values;home?:boolean;corridor?:{origin:string;destination:string}
+}) {
+  const hydrated=useHydrated();
+  const cities = new Set<string>();
   const airports=new Map<string,string>();
   for(const flight of flights){
+    if(!flight.fromCode)cities.add(flight.origin);
+    if(!flight.toCode)cities.add(flight.destination);
     if(flight.fromCode)airports.set(flight.fromCode,flight.origin);
     if(flight.toCode)airports.set(flight.toCode,flight.destination);
   }
@@ -34,8 +39,9 @@ export default function Hero({flights,initial={},home=true}:Pick<HomeCatalog,"fl
     return code&&airports.has(code)?(code==="BLR"?"Bangalore":airports.get(code))+" ("+code+")":value;
   }
   function airportKey(city:string) {return findCode(city)||city.trim().toLowerCase()}
-  const [from,setFrom]=useState(display(initial.from||flights[0]?.origin||""));
-  const [to,setTo]=useState(display(initial.to||flights[0]?.destination||""));
+  const hasPair = initial.from || initial.to;
+  const [from,setFrom]=useState(display((hasPair ? initial.from : flights[0]?.origin)||""));
+  const [to,setTo]=useState(display((hasPair ? initial.to : flights[0]?.destination)||""));
   const [round,setRound]=useState(initial.trip==="round");
   const [out,setOut]=useState(initial.departure||"");
   const [back,setBack]=useState(initial.return||"");
@@ -44,14 +50,15 @@ export default function Hero({flights,initial={},home=true}:Pick<HomeCatalog,"fl
   function field(city:string,setCity:(city:string)=>void,origin:boolean) {
     const code=findCode(city);
     const label=origin?"From":"To";
+    const key=origin?"from":"to";
     return <div className="ticket-airport">
       <label className="ticket-field">
       <span>{label}</span>
-      <input id={"airport-"+label} aria-label={label} list="flight-options" maxLength={100} value={city}
+      <input id={"airport-"+label} aria-label={label} name={hydrated?undefined:key} list="flight-options" maxLength={100} value={city}
         required placeholder="City or code" autoComplete="off" onFocus={e=>e.currentTarget.select()}
         onBlur={e=>setCity(display(e.target.value.trim()))}
         onChange={e=>{setCity(e.target.value);setError("")}}/>
-      <input type="hidden" name={origin?"from":"to"} value={code||city.trim()}/>
+      {hydrated&&<input type="hidden" name={key} value={code||city.trim()}/>}
       <small>{code?airportNames[code]||airports.get(code)||code:"City or airport code"}</small>
       </label>
       {city&&<button type="button" className="flight-clear" aria-label={"Clear "+label} onClick={e=>{
@@ -60,7 +67,7 @@ export default function Hero({flights,initial={},home=true}:Pick<HomeCatalog,"fl
       }}><X size={14} aria-hidden="true"/></button>}
     </div>;
   }
-  return <section className={home?"ticket-scene flight-hero flight-home":"ticket-scene flight-hero"} aria-label="Flight search">
+  return <section id="flight-search" className={home?"ticket-scene flight-hero flight-home":"ticket-scene flight-hero"} aria-label="Flight search">
     {home ? <div className="ticket-picture">
       <img alt="" src="/images/home-banner-1280.webp" width={1280} height={360}
         srcSet="/images/home-banner-720.webp 720w, /images/home-banner-1280.webp 1280w, /images/home-banner-1791.webp 1791w"
@@ -69,8 +76,11 @@ export default function Hero({flights,initial={},home=true}:Pick<HomeCatalog,"fl
         <h1>{home?<>Where to <em>next?</em></>:<>Find a <em>flight route</em></>}</h1>
         <p><MapPin size={15} aria-hidden="true"/>Marina Bay, Singapore</p>
       </div>
-    </div> : <JourneyIntro section="Flights" scene="flight" primary="Find your" secondary="flight route" deck="Compare departure cities and routes for the journey ahead." compact/>}
-    <form action="/flights" method="get" className="mt-glass ticket" onSubmit={e=>{
+    </div> : <JourneyIntro section="Flights" scene="flight"
+      primary={corridor?.origin || "Find your"}
+      secondary={corridor ? "to "+corridor.destination : "flight route"}
+      deck="Choose your airports and dates. Check fares and availability with the airline." compact/>}
+    <form action={home?"/flights":"/flights#ss-content"} method="get" className="mt-glass ticket" onSubmit={e=>{
       if(!from.trim()||!to.trim()||airportKey(from)===airportKey(to)){
         e.preventDefault();setError("Choose two different airports.");
       }
@@ -89,7 +99,10 @@ export default function Hero({flights,initial={},home=true}:Pick<HomeCatalog,"fl
         </label>)}
       </fieldset>
       </div>
-      <datalist id="flight-options">{[...airports].map(([code])=><option key={code} value={display(code)}>{code}</option>)}</datalist>
+      <datalist id="flight-options">
+        {[...airports].map(([code])=><option key={code} value={display(code)}>{code}</option>)}
+        {[...cities].map(name=><option key={name} value={name}/>)}
+      </datalist>
       <div className="ticket-line">
         <div className="ticket-pair">
           {field(from,setFrom,true)}

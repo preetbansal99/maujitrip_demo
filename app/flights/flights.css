@@ -1,0 +1,111 @@
+/* Routes read as a departure board. The photo picks are distinct from the
+   complete, text-first list; dates are preferences, never timetable entries. */
+.ss-flights .ss-heading:has(a),
+.ss-flights .air-caption h3,
+.air-note {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px 24px;
+}
+.ss-flights .ss-heading:has(a) p {margin:0}
+.air-caption {margin-top:16px}
+.air-caption p,.air-note p,.air-guide details p,.air-leg p {
+  color:var(--v-muted);
+  font:400 15px/1.55 var(--v-font);
+}
+.air-caption p {margin-top:5px}
+.air-list,.air-legs {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 clamp(24px,5vw,64px);
+}
+.air-legs {gap:24px}
+.air-list li,.air-pair,.air-leg p {border-top:1px solid var(--v-line)}
+.air-leg .air-list,.air-leg:only-child {grid-column:1/-1}
+.air-leg .air-list {grid-template-columns:1fr}
+.air-leg h3 {
+  font:500 15px/1.4 var(--v-font);
+  padding-bottom:12px;
+}
+.air-leg h3 span {font-weight:400;color:var(--v-muted)}
+.air-leg p {padding-block:20px}
+.air-list a,.air-pair {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(38px,.65fr) minmax(0,1fr) 20px;
+  align-items:center;
+  gap:clamp(8px,1.5vw,20px);
+  min-height:88px;
+  padding-block:14px;
+}
+.air-city {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  font:500 clamp(18px,1.7vw,23px)/1.16 var(--v-display);
+  letter-spacing:-.027em;
+}
+.air-city small {
+  color:var(--v-muted);
+  font:500 12px/1.25 var(--v-font);
+  letter-spacing:.08em;
+}
+.air-line {display:flex;align-items:center;gap:6px;color:var(--v-muted)}
+.air-line::before,.air-line::after {content:"";height:1px;flex:1;background:var(--v-line)}
+.air-line svg {transform:rotate(45deg)}
+.air-actions {display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:18px}
+.air-note {
+  border-top:1px solid var(--v-line);
+  margin-top:var(--ss-tight);
+  padding-top:var(--ss-tight);
+  row-gap:18px;
+}
+.air-note p {max-width:55ch}
+.air-guide {
+  display:grid;
+  align-items:start;
+  gap:0 clamp(32px,5vw,80px);
+  grid-template-columns:.8fr 1.2fr;
+  margin-top:var(--ss-gap);
+}
+.air-guide > div:last-child {border-bottom:1px solid var(--v-line)}
+.air-guide details,.air-more {border-top:1px solid var(--v-line)}
+.air-guide summary,.air-more summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-height:60px;
+  padding:18px 0;
+  font:500 17px/1.4 var(--v-font);
+  letter-spacing:-.015em;
+  list-style:none;
+}
+.air-guide summary::-webkit-details-marker,.air-more summary::-webkit-details-marker {display:none}
+.air-guide summary::after,.air-more summary::after {content:"+";font:400 24px/1 var(--v-font)}
+.air-guide details[open]>summary::after,.air-more[open]>summary::after {content:"−"}
+.air-guide details p {padding:0 0 20px;max-width:64ch}
+.air-more>summary {font-size:15px}
+@media(max-width:960px) {
+  .air-guide,.air-list,.air-legs {grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:641px) and (max-width:960px) {
+  .air-picks a:last-child:nth-child(3) {grid-column:1/-1}
+  .air-picks a:last-child:nth-child(3) .ss-photo {aspect-ratio:2.5}
+}
+@media(max-width:520px) {
+  .air-list a,.air-pair {grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 18px;min-height:76px}
+  .air-city {font-size:17px}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .air-list a>svg,.air-caption svg {transition:transform .32s var(--v-ease)}
+  .air-list a:hover>svg,.air-picks a:hover .air-caption svg {transform:translate(2px,-2px)}
+}
+/* Leave room for the full class label so all five field labels share a baseline. */
+@media(min-width:65.01rem) {
+  .ss-flights .flight-hero .ticket-line {
+    grid-template-columns:minmax(0,3fr) repeat(2,minmax(0,1fr)) minmax(176px,1.2fr) max-content;
+  }
+  .ss-flights .ticket-line :is(.ticket-party .ticket-field,.ticket-date) {padding-inline:10px}
+}
