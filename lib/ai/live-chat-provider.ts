@@ -21,6 +21,18 @@ function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
+function transportFailure(error: unknown, response: Response | undefined, timedOut: boolean) {
+  if (timedOut) return "timeout";
+  if (response) return "response unreadable";
+  const msg = error instanceof Error ? error.message.toLowerCase() : "";
+  if (/blocked|not allowed|denied|egress|policy|disallowed|forbidden/.test(msg)) return "network policy";
+  if (/invalid.{0,24}header|header.{0,24}invalid|bytestring|non.ascii|newline/.test(msg)) return "invalid authorization header";
+  if (/dns|resolv|no such host/.test(msg)) return "DNS failure";
+  if (/tls|certificate|ssl/.test(msg)) return "TLS failure";
+  if (/redirect/.test(msg)) return "redirect refused";
+  return "network error";
+}
+
 // Check the decoded stream too: Content-Length can be absent or compressed.
 async function readCompletion(response: Response, signal: AbortSignal): Promise<unknown> {
   if (!response.body || !/^application\/json(?:\s*;|$)/i.test(response.headers.get("content-type") ?? "") ||
@@ -117,9 +129,9 @@ export async function requestLiveChat(messages: Message[], signal?: AbortSignal)
     const result = controller.signal.aborted ? unavailable : answer(data, key);
     if ("error" in result && !signal?.aborted) console.warn("planner-live: completion not accepted");
     return result;
-  } catch {
+  } catch (error) {
     // A failed turn never switches models or silently consumes another request.
-    if (!signal?.aborted) console.warn("planner-live: upstream request failed");
+    if (!signal?.aborted) console.warn("planner-live: upstream " + transportFailure(error, response, controller.signal.aborted));
     return unavailable;
   } finally {
     clearTimeout(timer);
