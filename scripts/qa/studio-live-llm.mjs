@@ -115,7 +115,7 @@ test("Every guest turn, including Hinglish, group-size questions and budget edit
     const { url, init } = outgoing.at(-1);
     assert.equal(url, "https://openrouter.ai/api/v1/chat/completions");
     assert.equal(init.method, "POST");
-    assert.equal(init.redirect, "error");
+    assert.equal(init.redirect, "manual");
     assert.equal(new Headers(init.headers).get("authorization"), "Bearer " + key);
     const payload = JSON.parse(init.body);
     assert.equal(payload.model, "openrouter/free");

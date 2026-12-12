@@ -6,6 +6,7 @@ type Message = { role: "system" | "user" | "assistant"; content: string };
 type Result = { text: string } | { error: "not_configured" | "rate_limited" | "unavailable" };
 const unavailable = { error: "unavailable" } as const;
 const router = "openrouter/free";
+const endpoint = "https://openrouter.ai/api/v1/chat/completions";
 const maxResponseBytes = 64 * 1024;
 
 function credential(): string {
@@ -31,6 +32,16 @@ function transportFailure(error: unknown, response: Response | undefined, timedO
   if (/tls|certificate|ssl/.test(msg)) return "TLS failure";
   if (/redirect/.test(msg)) return "redirect refused";
   return "network error";
+}
+
+function redirectCategory(response: Response) {
+  const destination = response.headers.get("location");
+  if (!destination) return "without location";
+  try {
+    const target = new URL(destination, endpoint);
+    if (target.pathname.startsWith("/cdn-cgi/")) return "verification page";
+    return target.origin === new URL(endpoint).origin ? "same-origin" : "off-origin";
+  } catch { return "invalid location"; }
 }
 
 // Check the decoded stream too: Content-Length can be absent or compressed.
@@ -111,13 +122,18 @@ export async function requestLiveChat(messages: Message[], signal?: AbortSignal)
   const timer = setTimeout(stop, 25_000);
   let response: Response | null = null;
   try {
-    const pending = fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST", redirect: "error", signal: controller.signal,
+    const pending = fetch(endpoint, {
+      method: "POST", redirect: "manual", signal: controller.signal,
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
       body,
     });
     response = await Promise.race([pending, interrupted]);
     if (!response || controller.signal.aborted || response.redirected) return unavailable;
+    if (response.status >= 300 && response.status < 400) {
+      // Do not follow any redirect or forward the key to another host.
+      console.warn("planner-live: upstream HTTP " + response.status + " redirect " + redirectCategory(response));
+      return unavailable;
+    }
     if (response.status === 429) return { error: "rate_limited" };
     if (response.status !== 200) {
       // A status code alone explains the failure class without leaking a
