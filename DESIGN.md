@@ -1,4 +1,6 @@
-# MaujiTrip demo: design direction
+# MaujiTrip demo: earlier design direction
+
+> Historical reference, not the current Studio style. For new Studio work start with [design.md](docs/agent-handover/design.md) and [project_design_brain.md](project_design_brain.md). Do not reintroduce these earlier tokens on Studio pages.
 
 An editorial travel catalogue with a useful search desk. Use the published information to help visitors decide what to explore, not to imitate a live booking engine.
 

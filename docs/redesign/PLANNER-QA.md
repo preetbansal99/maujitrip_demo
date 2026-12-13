@@ -1,4 +1,6 @@
-# Planner, account and saved routes · prod3
+# Planner, account and saved routes · historical preview
+
+> This is earlier preview evidence, not Groq or current release QA. Use [current verification](../agent-handover/07-QA.md) before interpreting these results.
 
 These utility routes are MaujiTrip extensions, not Voyara parity targets. They retain the existing chat, estimation, saving and identity boundaries. The site shell supplies the temporary wordmark, ink/paper tokens, and display face. The planner uses a fixed, single-composer workspace instead of displaying a second global nav over the chat.
 

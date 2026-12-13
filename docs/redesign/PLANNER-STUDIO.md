@@ -1,6 +1,6 @@
 # Trip planner · Studio handoff
 
-**Groq migration candidate for `prod3`, not a release.** Open `/planner` from **Plan my trip**
+**Groq live planner shipped on Studio and is the `prod3` provider.** Open `/planner` from **Plan my trip**
 in the menu or **Trip planner** in the footer. This is a MaujiTrip tool, not
 a page in the reference recording. Match the [Studio brand](../../project_design_brain.md)
 without adopting the editorial homepage's loading sequence for a working form.
@@ -40,7 +40,7 @@ preview, not proof of a Groq reply. The separate `/api/ai/chat` route,
 `chat-gateway.ts`, signed-in tips and OpenRouter adapter belong to the
 legacy demo and its regression tests. They are not Studio fallbacks.
 
-## Studio provider contract · Groq candidate
+## Studio provider contract · Groq
 
 1. **Configuration.** Set the production Sites binding named exactly
    `groq-apikey` to **Secret**. The Worker reads `env["groq-apikey"]`, never
@@ -105,6 +105,8 @@ legacy demo and its regression tests. They are not Studio fallbacks.
   user text, raw upstream bodies or keys. Do not auto-replay a failed turn.
 
 ## Verification and release gate
+
+See the [current QA handover](../agent-handover/07-QA.md) for the later offline checks and remaining runtime verification. The owner reported a reply after the Studio quota reset; the separate automated live test was skipped. This does not certify all prompt scenarios.
 
 From the checkout with installed dependencies, Node 24 and Bash:
 

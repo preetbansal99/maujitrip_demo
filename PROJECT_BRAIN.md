@@ -1,4 +1,6 @@
-# MaujiTrip · chatbot project brief
+# MaujiTrip · historical chatbot project brief
+
+> This describes the original demo, not current Studio routing. Start with the [current project brain](docs/agent-handover/project_brain.md).
 
 **Review draft, 12 December 2026.** The owner approved a fresh planner-chat implementation following the audit. This document separates the current system from the proposed change. No release is implied. Use with `docs/specs/SoT-ARCH.md` and the ingestion, tools, UX and evaluation specifications.
 

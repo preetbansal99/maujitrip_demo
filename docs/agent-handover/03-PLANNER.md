@@ -1,0 +1,7 @@
+# Studio planner contract and reproductions
+
+Normal Send uses one POST to `/api/ai/planner-live` with `X-Planner-Contract: groq-v1`. Guests can start planning. No model picker, separate AI panel, automatic retry, scripted reply or alternate model fallback. Display only validated final text. Sidebar history is browser-local; account-saved plans are a separate explicit action.
+
+Pass only the newest message and eligible complete Groq exchanges from that conversation. Don't forward old OpenRouter/APInex/scripted chat history, account data, saved preferences or an editable service draft. Review [client state](../../app/planner/chat-store.ts), [request context](../../lib/ai/live-chat-context.ts) and [privacy filter](../../lib/ai/chat-privacy.ts) together when changing this behavior. Keep visible disclosure truthful.
+
+Regression prompts for **mocked/local verification first**: “i wanna to bali buddy” → “can we do 15 days” → “3 Adults (Friends)” → “no limit”; expect 15 days, no stale five-day card, no repeated budget question or invented quote. Also try “no budget cap”, changing the dates, “mujhe delhi ghumne jana hai” vs “leaving Delhi for Goa”, and a service link to Jaipur (editable, unsent). Verify Stop, Retry, switching chats while a reply is pending, opening old chats, keyboard input and reload. These are acceptance scenarios, not a claim that each scenario passed against the deployed model.

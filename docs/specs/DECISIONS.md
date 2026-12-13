@@ -1,4 +1,6 @@
-# Preview decisions
+# Preview decisions (historical)
+
+> The signed-in OpenRouter preview below was superseded. See the [owner decision log](../agent-handover/my%20decision.md) and [current planner contract](../agent-handover/03-PLANNER.md).
 
 User approved an isolated MaujiTrip planner preview, with a clean ChatGPT-style interface. The subsequent seamless-flow requests supersede the enable button, model picker, and consent-interstitial proposals in the review drafts. This is a single-company demo, not production enterprise infrastructure.
 

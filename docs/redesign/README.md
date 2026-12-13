@@ -1,5 +1,7 @@
 # MaujiTrip Studio design handoff
 
+> Historical design evidence. Use the [current handover](../agent-handover/index.md) for the shipped provider and release status.
+
 **Reference workflow:** `preetbansal99/my-workflow`, `web/clone_design`, pinned to `99dab56fdc6a258c680cf81cbf908f9a27bba0fb`. Mode A (owner recording + public reference).
 
 **Source boundaries:** the recording informs timing and visual hierarchy, not public media. No recordings, reference screenshots, HARs, third-party text/logos, credentials, or real account rows belong in the shipping branch. The redesign uses its own imagery and a temporary MaujiTrip wordmark. Do not swap the approved logo elsewhere in the app.
